@@ -23,43 +23,31 @@ function findChrome() {
   throw new Error('Could not find a local Chromium binary for rendering');
 }
 
-// Natural-Earth-inspired Robinson-like pseudo-cylindrical projection for organic, museum-grade cartography
+// Crisp equirectangular cartographic projection tuned for 988x290 world map band
 const MAP_W = 988;
-const MAP_H = 302;
+const MAP_H = 290;
 function proj(lon, lat) {
   let l = lon;
   if (l < -172) l += 360;
-  const centerLon = 8; // centers Eurasia/Africa/Americas/Pacific gracefully
-  const relLon = l - centerLon;
-  const latRad = (lat * Math.PI) / 180;
-  // Gentle Robinson-style horizontal taper toward poles so continents look refined, not stretched
-  const scaleX = 0.84 + 0.16 * Math.cos(latRad * 1.15);
-  const normX = (relLon * scaleX + 180) / 360;
-  const x = normX * MAP_W;
-  const y = ((75 - lat) / 132) * MAP_H;
+  const x = ((l - -172) / 360) * MAP_W;
+  const y = ((75 - lat) / 131) * MAP_H;
   return [Number(x.toFixed(1)), Number(y.toFixed(1))];
 }
 
-// Smooth closed quadratic Bezier curve through polygon midpoints for crisp organic coastlines
-function smoothClosedPath(coords) {
-  const pts = coords.map(([lon, lat]) => proj(lon, lat));
-  const n = pts.length;
-  if (n < 3) return '';
-  const mid = (a, b) => [Number(((a[0] + b[0]) / 2).toFixed(1)), Number(((a[1] + b[1]) / 2).toFixed(1))];
-  const firstMid = mid(pts[n - 1], pts[0]);
-  let d = `M${firstMid[0]},${firstMid[1]}`;
-  for (let i = 0; i < n; i += 1) {
-    const p = pts[i];
-    const next = pts[(i + 1) % n];
-    const m = mid(p, next);
-    d += ` Q${p[0]},${p[1]} ${m[0]},${m[1]}`;
-  }
-  return `${d} Z`;
+function polyPath(coords) {
+  return (
+    coords
+      .map(([lon, lat], idx) => {
+        const [x, y] = proj(lon, lat);
+        return `${idx === 0 ? 'M' : 'L'}${x},${y}`;
+      })
+      .join(' ') + ' Z'
+  );
 }
 
-// Detailed, smooth-splined geographic continent & major island polygons ([lon, lat])
+// High-detail crisp geographic continent & major island polygons ([lon, lat])
 const LANDMASSES = [
-  // North America (including Alaska, Hudson Bay, Labrador, Florida, Yucatan, Baja)
+  // North America (Alaska, Hudson Bay, Labrador, Florida, Yucatan, Baja)
   [
     [-166, 65], [-162, 70], [-150, 71], [-136, 70], [-122, 70], [-108, 68], [-94, 67],
     [-88, 63], [-93, 58], [-82, 52], [-77, 57], [-70, 61], [-62, 59], [-55, 52],
@@ -69,11 +57,9 @@ const LANDMASSES = [
     [-110, 23], [-115, 29], [-118, 34], [-124, 41], [-125, 49], [-133, 56],
     [-144, 60], [-153, 59], [-161, 55], [-165, 60],
   ],
-  // Baffin & Arctic Canada accents
   [[-80, 72], [-66, 68], [-64, 63], [-74, 64], [-84, 70]],
-  // Greenland
+  // Greenland & Iceland
   [[-45, 60], [-36, 65], [-20, 72], [-30, 74], [-52, 74], [-58, 69], [-52, 63]],
-  // Iceland
   [[-24, 64.5], [-14, 65.5], [-14, 63.8], [-22, 63.5]],
   // Cuba & Hispaniola
   [[-85, 22], [-81, 23.2], [-74.5, 20.2], [-77.5, 19.8], [-83, 21.5]],
@@ -85,7 +71,7 @@ const LANDMASSES = [
     [-68, -54], [-74, -53], [-74, -42], [-72, -30], [-71, -18], [-76, -14],
     [-81, -5], [-80, 1], [-77, 6],
   ],
-  // Eurasia (detailed Europe, Iberia, Italy, Greece, Anatolia, Arabia, India, SE Asia, China, Korea, Kamchatka)
+  // Eurasia (detailed Iberia, Italy, Greece, Anatolia, Arabia, India, SE Asia, China, Korea, Kamchatka)
   [
     [-9.5, 37], [-9.2, 43], [-2, 43.5], [-4.5, 48], [1.5, 51], [6, 53.5], [9, 55],
     [10.5, 58], [5.5, 61], [10, 65], [18, 70], [28, 71], [40, 68], [56, 70],
@@ -102,7 +88,7 @@ const LANDMASSES = [
   // UK & Ireland
   [[-5.5, 50.2], [1.6, 51.4], [-1.2, 55.2], [-3.2, 58.6], [-5.8, 57.5], [-5.2, 53.2], [-4.5, 51.3]],
   [[-10.2, 51.8], [-6.2, 52.3], [-6.2, 55.2], [-9.8, 54.4]],
-  // Africa (detailed Maghreb, West bulge, Gulf of Guinea, Horn, Southern Cape)
+  // Africa
   [
     [-17.4, 14.7], [-16.2, 21], [-11, 29.5], [-6, 35.8], [3, 36.8], [10.8, 37],
     [11.5, 33], [20, 32], [25, 31.5], [32.5, 31], [35, 25], [39, 18], [43.5, 12],
@@ -110,31 +96,26 @@ const LANDMASSES = [
     [20, -34.8], [17.8, -32.5], [14.5, -22], [12, -12], [11.5, -4], [9.2, 4],
     [3, 6.4], [-7.5, 4.8], [-13, 8.8], [-16.5, 12.5],
   ],
-  // Madagascar
+  // Madagascar, Sri Lanka, Taiwan
   [[44, -25.2], [47.2, -25], [49.8, -13.5], [46.5, -15.5], [44.2, -20.5]],
-  // Sri Lanka & Taiwan
   [[79.8, 9.5], [81.8, 7.2], [80.4, 5.9], [79.7, 7.4]],
   [[120.2, 22], [121.8, 25], [121.9, 23], [120.7, 21.9]],
-  // Japan (Honshu/Kyushu/Hokkaido)
+  // Japan, Philippines, Indonesia, New Guinea
   [[130, 31.2], [134.5, 33.8], [140.5, 35.8], [141.8, 41], [145, 43.5], [141.5, 45.2], [139.5, 39.5], [135.5, 35.8], [131.5, 33.5]],
-  // Philippines
   [[120, 18], [122.5, 16], [125.8, 9.5], [124.5, 6.5], [122, 8.5], [120.5, 14.5]],
-  // Sumatra, Java, Borneo, Sulawesi, New Guinea
   [[95.2, 5.5], [100.5, 2], [105.5, -5.8], [102.5, -4.5], [97.5, 2]],
   [[105.5, -6.2], [114.5, -7.8], [114, -8.8], [106, -7.2]],
   [[109, 1.5], [117.8, 6.5], [118.8, 1], [115.5, -3.8], [110.5, -3], [109, -0.5]],
   [[131.5, -1.5], [140.5, -2.5], [150.5, -10.2], [145.5, -8.5], [136.5, -5.2]],
-  // Australia + Tasmania
+  // Australia, Tasmania, New Zealand, Fiji
   [
     [113.5, -22], [122, -17.5], [130.5, -12], [136.5, -12.5], [142.5, -11], [146, -18.5],
     [153.2, -26.5], [151.4, -34], [148, -37.8], [141, -38], [135.5, -34.5],
     [129, -32], [122, -34], [115, -34.3], [113.5, -27],
   ],
   [[144.8, -40.8], [148.2, -41.2], [146.8, -43.5], [145, -42.5]],
-  // New Zealand (North & South Islands)
   [[172.8, -34.6], [178.4, -37.8], [175.4, -41.4], [173.8, -39.2]],
   [[174, -41.3], [170.8, -45.8], [166.8, -46], [171.2, -42.2]],
-  // Fiji (slightly emphasized for clarity)
   [[177.2, -17.3], [179.4, -17.3], [179.4, -18.8], [177.2, -18.8]],
 ];
 
@@ -143,38 +124,32 @@ const STORIES = [
     num: 1,
     lon: 56.3,
     lat: 26.6,
-    mapLabel: 'HORMUZ',
-    labelDx: -19,
+    mapLabel: 'HORMUZ · F-16',
+    labelDx: -16,
     labelDy: 24,
     anchor: 'end',
     pinColor: '#EF4444',
-    kicker: 'MIDDLE EAST · GULF & ISRAEL',
-    stat: 'F-16 RESCUED',
+    kicker: 'MIDDLE EAST · GULF & GAZA',
+    stat: 'F-16 PILOT RESCUED',
     barBg: '#091E38',
     accent: '#EF4444',
-    headline: ['U.S. F-16 Down Near Hormuz;', 'Israel Coalition Deadline'],
+    headline: ['U.S. F-16 Down Near Hormuz;', 'Gaza Storms & Israel Deadline'],
     summary:
-      "A U.S. F-16 crashes near Hormuz; a drone boat rescues the ejected pilot as the cause is probed. Israel's Gadi Eisenkot faces a Dec 6 deadline.",
+      "A U.S. F-16 crashes near Hormuz; a drone boat rescues the ejected pilot as the cause is probed. Storms flood Gaza camps as Israel's Eisenkot faces a Dec 6 deadline.",
     miniSvg: `
-      <svg viewBox="0 0 106 64" width="106" height="64" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="m1-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#051326"/><stop offset="100%" stop-color="#0F2E52"/></linearGradient>
-          <linearGradient id="m1-b" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#38BDF8" stop-opacity="0.65"/><stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/></linearGradient>
-        </defs>
-        <rect width="106" height="64" fill="url(#m1-s)"/>
-        <rect x="0" y="43" width="106" height="21" fill="#0A2E50"/>
-        <path d="M0 49 Q16 46 32 49 T64 49 T106 49" fill="none" stroke="#38BDF8" stroke-opacity="0.28" stroke-width="1"/>
-        <path d="M8 14 Q20 22 30 39" fill="none" stroke="#FB923C" stroke-width="1.5" stroke-dasharray="3 2"/>
-        <circle cx="31" cy="40" r="8" fill="#F97316" fill-opacity="0.45"/>
-        <polygon points="40,46 66,11 86,23 47,50" fill="url(#m1-b)"/>
-        <path d="M58 20 A13 11 0 0 1 84 20 Z" fill="#F8FAFC"/>
-        <path d="M65 20 A13 11 0 0 1 71 9 A13 11 0 0 1 77 20 Z" fill="#DC2626"/>
-        <line x1="60" y1="20" x2="71" y2="36" stroke="#CBD5E1" stroke-width="0.9"/>
-        <line x1="82" y1="20" x2="71" y2="36" stroke="#CBD5E1" stroke-width="0.9"/>
-        <circle cx="71" cy="38" r="2.4" fill="#FEF08A"/>
-        <path d="M16 49 L23 43 L46 43 L54 49 L48 54 L20 54 Z" fill="#F1F5F9"/>
-        <path d="M26 43 L32 39 L40 39 L43 43 Z" fill="#334155"/>
-        <path d="M4 54 Q12 51 22 54" fill="none" stroke="#7DD3FC" stroke-width="2"/>
+      <svg viewBox="0 0 98 60" width="98" height="60" xmlns="http://www.w3.org/2000/svg">
+        <rect width="98" height="60" fill="#07182E"/>
+        <rect x="0" y="40" width="98" height="20" fill="#0B3154"/>
+        <path d="M8 14 Q20 22 29 37" fill="none" stroke="#FB923C" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <circle cx="30" cy="38" r="7" fill="#F97316" fill-opacity="0.45"/>
+        <polygon points="37,44 62,11 79,22 43,48" fill="#38BDF8" fill-opacity="0.38"/>
+        <path d="M54 19 A12 10 0 0 1 78 19 Z" fill="#F8FAFC"/>
+        <path d="M60 19 A12 10 0 0 1 66 9 A12 10 0 0 1 72 19 Z" fill="#DC2626"/>
+        <line x1="56" y1="19" x2="66" y2="35" stroke="#CBD5E1" stroke-width="0.9"/>
+        <line x1="76" y1="19" x2="66" y2="35" stroke="#CBD5E1" stroke-width="0.9"/>
+        <circle cx="66" cy="36" r="2.2" fill="#FEF08A"/>
+        <path d="M14 46 L20 41 L42 41 L49 46 L44 51 L17 51 Z" fill="#F1F5F9"/>
+        <path d="M3 51 Q11 48 19 51" fill="none" stroke="#7DD3FC" stroke-width="1.8"/>
       </svg>
     `,
   },
@@ -191,27 +166,26 @@ const STORIES = [
     stat: 'FIRST IN 65 YRS',
     barBg: '#161C33',
     accent: '#3B82F6',
-    headline: ['Fort Hood Firing Squad', 'Cleared for Dec 5 Execution'],
+    headline: ['Fort Hood Firing Squad', 'Cleared for Today, Dec 5'],
     summary:
-      'After the U.S. Supreme Court denies an ACLU stay, former Maj. Nidal Hasan is set for a firing squad at Fort Hood—first U.S. military execution since 1961.',
+      'After the U.S. Supreme Court denies an ACLU stay, former Maj. Nidal Hasan is set for a firing squad at Fort Hood—the first U.S. military execution since 1961.',
     miniSvg: `
-      <svg viewBox="0 0 106 64" width="106" height="64" xmlns="http://www.w3.org/2000/svg">
-        <defs><linearGradient id="m2-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#111C33"/><stop offset="100%" stop-color="#331422"/></linearGradient></defs>
-        <rect width="106" height="64" fill="url(#m2-b)"/>
-        <polygon points="10,22 53,6 96,22" fill="#334155" stroke="#94A3B8" stroke-width="1.1"/>
-        <rect x="14" y="22" width="78" height="4.5" fill="#475569"/>
-        <rect x="20" y="26.5" width="7" height="27" fill="#CBD5E1" fill-opacity="0.78"/>
-        <rect x="38" y="26.5" width="7" height="27" fill="#CBD5E1" fill-opacity="0.78"/>
-        <rect x="61" y="26.5" width="7" height="27" fill="#CBD5E1" fill-opacity="0.78"/>
-        <rect x="79" y="26.5" width="7" height="27" fill="#CBD5E1" fill-opacity="0.78"/>
-        <rect x="10" y="53.5" width="86" height="4.5" fill="#64748B"/>
-        <circle cx="53" cy="38" r="14.5" fill="#0B1221" stroke="#F59E0B" stroke-width="1.5"/>
-        <line x1="53" y1="28" x2="53" y2="48" stroke="#FEF08A" stroke-width="2"/>
-        <line x1="42" y1="32" x2="64" y2="32" stroke="#FEF08A" stroke-width="1.8"/>
-        <path d="M42 32 L38.5 41 L45.5 41 Z" fill="none" stroke="#FBBF24" stroke-width="1.1"/>
-        <path d="M38 41 Q42 45 46 41 Z" fill="#F59E0B"/>
-        <path d="M64 32 L60.5 41 L67.5 41 Z" fill="none" stroke="#FBBF24" stroke-width="1.1"/>
-        <path d="M60 41 Q64 45 68 41 Z" fill="#F59E0B"/>
+      <svg viewBox="0 0 98 60" width="98" height="60" xmlns="http://www.w3.org/2000/svg">
+        <rect width="98" height="60" fill="#181B2E"/>
+        <polygon points="9,20 49,6 89,20" fill="#334155" stroke="#94A3B8" stroke-width="1"/>
+        <rect x="13" y="20" width="72" height="4" fill="#475569"/>
+        <rect x="18" y="24" width="6.5" height="26" fill="#CBD5E1" fill-opacity="0.78"/>
+        <rect x="35" y="24" width="6.5" height="26" fill="#CBD5E1" fill-opacity="0.78"/>
+        <rect x="56.5" y="24" width="6.5" height="26" fill="#CBD5E1" fill-opacity="0.78"/>
+        <rect x="73.5" y="24" width="6.5" height="26" fill="#CBD5E1" fill-opacity="0.78"/>
+        <rect x="9" y="50" width="80" height="4" fill="#64748B"/>
+        <circle cx="49" cy="36" r="14" fill="#0B1221" stroke="#F59E0B" stroke-width="1.4"/>
+        <line x1="49" y1="26" x2="49" y2="45" stroke="#FEF08A" stroke-width="1.9"/>
+        <line x1="39" y1="30" x2="59" y2="30" stroke="#FEF08A" stroke-width="1.6"/>
+        <path d="M39 30 L35.5 39 L42.5 39 Z" fill="none" stroke="#FBBF24" stroke-width="1"/>
+        <path d="M35 39 Q39 43 43 39 Z" fill="#F59E0B"/>
+        <path d="M59 30 L55.5 39 L62.5 39 Z" fill="none" stroke="#FBBF24" stroke-width="1"/>
+        <path d="M55 39 Q59 43 63 39 Z" fill="#F59E0B"/>
       </svg>
     `,
   },
@@ -219,7 +193,7 @@ const STORIES = [
     num: 3,
     lon: 30.5,
     lat: 50.4,
-    mapLabel: 'KYIV',
+    mapLabel: 'KYIV · OSCE',
     labelDx: 13,
     labelDy: -8,
     anchor: 'start',
@@ -228,27 +202,21 @@ const STORIES = [
     stat: '2 DEAD · 12 HURT',
     barBg: '#121D3D',
     accent: '#F97316',
-    headline: ['Kyiv Hit Overnight; Allies', 'Press Moscow on Talks'],
+    headline: ['Kyiv Hit Overnight; Allies', 'Press Talks Amid OSCE Crisis'],
     summary:
-      "Overnight Russian ballistic strikes hit Kyiv's Dniprovskyi district, killing at least 2 and wounding 12; E5, EU, NATO & U.S. envoys press for talks.",
+      "Overnight Russian ballistic strikes hit Kyiv's Dniprovskyi district (2 dead, 12 hurt); E5, EU, NATO & U.S. envoys urge talks as the OSCE ends with no 2027 chair.",
     miniSvg: `
-      <svg viewBox="0 0 106 64" width="106" height="64" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="m3-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#09132B"/><stop offset="100%" stop-color="#221D3A"/></linearGradient>
-          <radialGradient id="m3-f" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FEF9C3"/><stop offset="45%" stop-color="#F97316" stop-opacity="0.85"/><stop offset="100%" stop-color="#DC2626" stop-opacity="0"/></radialGradient>
-        </defs>
-        <rect width="106" height="64" fill="url(#m3-s)"/>
-        <path d="M12 60 A44 44 0 0 1 94 60" fill="none" stroke="#60A5FA" stroke-opacity="0.24" stroke-width="1" stroke-dasharray="3 3"/>
-        <path d="M102 8 Q72 15 44 26" fill="none" stroke="#FB7185" stroke-width="1.8" stroke-dasharray="3.5 2"/>
-        <circle cx="43" cy="27" r="14" fill="url(#m3-f)"/>
-        <polygon points="43,16 45.5,24.5 54,27 45.5,29.5 43,38 40.5,29.5 32,27 40.5,24.5" fill="#FEF9C3"/>
+      <svg viewBox="0 0 98 60" width="98" height="60" xmlns="http://www.w3.org/2000/svg">
+        <rect width="98" height="60" fill="#0C1736"/>
+        <path d="M94 8 Q66 14 42 24" fill="none" stroke="#FB7185" stroke-width="1.8" stroke-dasharray="3.5 2"/>
+        <circle cx="40" cy="25" r="12" fill="#F97316" fill-opacity="0.58"/>
+        <polygon points="40,15 42.5,23 50,25 42.5,27 40,35 37.5,27 30,25 37.5,23" fill="#FEF08A"/>
         <g fill="#070D1D">
-          <rect x="0" y="48" width="106" height="16"/>
-          <rect x="8" y="36" width="16" height="14"/>
-          <path d="M30 48 L30 37 Q39 27 48 37 L48 48 Z"/>
-          <line x1="39" y1="25" x2="39" y2="30" stroke="#FBBF24" stroke-width="1.2"/>
-          <rect x="55" y="34" width="18" height="16"/>
-          <rect x="79" y="39" width="18" height="11"/>
+          <rect x="0" y="45" width="98" height="15"/>
+          <rect x="8" y="34" width="15" height="13"/>
+          <path d="M28 45 L28 34 Q36.5 25 45 34 L45 45 Z"/>
+          <rect x="52" y="32" width="17" height="15"/>
+          <rect x="75" y="36" width="16" height="11"/>
         </g>
       </svg>
     `,
@@ -259,29 +227,26 @@ const STORIES = [
     lat: 26.7,
     mapLabel: 'FUJIAN · 22',
     labelDx: 15,
-    labelDy: 3,
+    labelDy: 2,
     anchor: 'start',
     pinColor: '#EA580C',
-    kicker: 'EAST ASIA · DISASTER',
-    stat: '22 DEAD',
+    kicker: 'EAST ASIA · DISASTER & AI',
+    stat: '22 DEAD · TUNNEL',
     barBg: '#261412',
     accent: '#EA580C',
-    headline: ['Fujian Expressway Tunnel', 'Truck Fire Kills 22 in China'],
+    headline: ['Fujian Tunnel Blaze Kills 22;', 'U.S. Probes AI Chip Smuggling'],
     summary:
-      "State media confirm 22 dead and 4 hospitalized after a semi-trailer catches fire inside Ningde's Jikeng Tunnel on China's Shenhai Expressway.",
+      "State media confirm 22 dead and 4 hurt after a truck fire in Ningde's Jikeng Tunnel; U.S. lawmakers probe restricted Nvidia AI chips in Shanghai.",
     miniSvg: `
-      <svg viewBox="0 0 106 64" width="106" height="64" xmlns="http://www.w3.org/2000/svg">
-        <defs><radialGradient id="m4-f" cx="50%" cy="72%" r="60%"><stop offset="0%" stop-color="#FEF9C3"/><stop offset="42%" stop-color="#FB923C"/><stop offset="85%" stop-color="#B91C1C"/><stop offset="100%" stop-color="#1C1917"/></radialGradient></defs>
-        <rect width="106" height="64" fill="#17201E"/>
-        <path d="M0 50 L24 14 L53 26 L82 12 L106 32 L106 50 Z" fill="#1D2C28"/>
-        <rect x="17" y="12" width="72" height="39" rx="3" fill="#3F3F46" stroke="#71717A" stroke-width="1"/>
-        <path d="M29 51 L29 33 A24 18 0 0 1 77 33 L77 51 Z" fill="url(#m4-f)"/>
-        <rect x="39" y="38" width="23" height="10" fill="#1C0C08"/>
-        <rect x="62" y="40" width="7" height="8" fill="#1C0C08"/>
-        <polygon points="29,51 77,51 96,64 10,64" fill="#111317"/>
-        <line x1="53" y1="52" x2="53" y2="63" stroke="#FBBF24" stroke-width="1.8" stroke-dasharray="3 2.5"/>
-        <circle cx="15" cy="56" r="5" fill="#EF4444" fill-opacity="0.45"/><circle cx="15" cy="56" r="2" fill="#EF4444"/>
-        <circle cx="91" cy="56" r="5" fill="#3B82F6" fill-opacity="0.45"/><circle cx="91" cy="56" r="2" fill="#60A5FA"/>
+      <svg viewBox="0 0 98 60" width="98" height="60" xmlns="http://www.w3.org/2000/svg">
+        <defs><radialGradient id="e6-f" cx="50%" cy="72%" r="60%"><stop offset="0%" stop-color="#FEF9C3"/><stop offset="45%" stop-color="#FB923C"/><stop offset="100%" stop-color="#991B1B"/></radialGradient></defs>
+        <rect width="98" height="60" fill="#18201E"/>
+        <rect x="16" y="10" width="66" height="37" rx="3" fill="#3F3F46" stroke="#71717A" stroke-width="1"/>
+        <path d="M27 47 L27 31 A22 17 0 0 1 71 31 L71 47 Z" fill="url(#e6-f)"/>
+        <rect x="37" y="35" width="21" height="9" fill="#1C0C08"/>
+        <rect x="58" y="37" width="6" height="7" fill="#1C0C08"/>
+        <polygon points="27,47 71,47 89,60 9,60" fill="#111317"/>
+        <line x1="49" y1="48" x2="49" y2="59" stroke="#FBBF24" stroke-width="1.6" stroke-dasharray="3 2"/>
       </svg>
     `,
   },
@@ -294,25 +259,23 @@ const STORIES = [
     labelDy: 4,
     anchor: 'end',
     pinColor: '#16A34A',
-    kicker: 'AFRICA · ELECTIONS',
+    kicker: 'AFRICA · ELECTIONS & CRISIS',
     stat: '7 CANDIDATES',
     barBg: '#09261E',
     accent: '#16A34A',
-    headline: ['The Gambia Votes With', 'Marbles; Barrow Eyes 3rd Term'],
+    headline: ['The Gambia Votes With', 'Marbles; Sudan & Tunisia Alerts'],
     summary:
-      'Polls open Dec 5 in The Gambia; incumbent Adama Barrow faces six rivals (Darboe, Bensouda) under ECOWAS and African Union observation.',
+      'Polls open in The Gambia as Barrow faces 6 rivals under ECOWAS & AU watch; UN flags Sudan famine alerts as 23 migrants die off Tunisia.',
     miniSvg: `
-      <svg viewBox="0 0 106 64" width="106" height="64" xmlns="http://www.w3.org/2000/svg">
-        <defs><radialGradient id="m5-m" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="48%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#0284C7"/></radialGradient></defs>
-        <rect width="106" height="64" fill="#07231C"/>
-        <rect x="0" y="53" width="106" height="11" fill="#0A1B15"/>
-        <rect x="9" y="29" width="19" height="25" rx="2" fill="#DC2626" stroke="#FCA5A5" stroke-width="0.7"/>
-        <rect x="33" y="25" width="21" height="29" rx="2" fill="#F59E0B" stroke="#FEF08A" stroke-width="1"/>
-        <rect x="59" y="29" width="19" height="25" rx="2" fill="#2563EB" stroke="#93C5FD" stroke-width="0.7"/>
-        <rect x="82" y="29" width="16" height="25" rx="2" fill="#16A34A" stroke="#86EFAC" stroke-width="0.7"/>
-        <rect x="37" y="34" width="13" height="8" rx="1" fill="#FFFBEB"/>
-        <circle cx="43.5" cy="12" r="6" fill="url(#m5-m)" stroke="#FFFFFF" stroke-width="1.2"/>
-        <line x1="43.5" y1="18.5" x2="43.5" y2="24.5" stroke="#E0F2FE" stroke-width="1.4" stroke-dasharray="2 1.5"/>
+      <svg viewBox="0 0 98 60" width="98" height="60" xmlns="http://www.w3.org/2000/svg">
+        <rect width="98" height="60" fill="#07221B"/>
+        <rect x="0" y="50" width="98" height="10" fill="#0B1B15"/>
+        <rect x="9" y="27" width="17" height="24" rx="2" fill="#DC2626"/>
+        <rect x="31" y="23" width="19" height="28" rx="2" fill="#F59E0B" stroke="#FEF08A" stroke-width="1"/>
+        <rect x="55" y="27" width="17" height="24" rx="2" fill="#2563EB"/>
+        <rect x="76" y="27" width="15" height="24" rx="2" fill="#16A34A"/>
+        <circle cx="40.5" cy="12" r="5.5" fill="#BAE6FD" stroke="#FFFFFF" stroke-width="1.2"/>
+        <line x1="40.5" y1="18" x2="40.5" y2="23" stroke="#E0F2FE" stroke-width="1.3" stroke-dasharray="2 1.5"/>
       </svg>
     `,
   },
@@ -326,58 +289,50 @@ const STORIES = [
     anchor: 'end',
     pinColor: '#F59E0B',
     kicker: 'OCEANIA · CLIMATE & AID',
-    stat: '41°C+ · $4M AID',
+    stat: '41°C+ · FIJI $4M',
     barBg: '#3D150D',
     accent: '#F59E0B',
-    headline: ['Sydney Tops 41°C; Australia', 'Pledges FJD $4M for Fiji'],
+    headline: ['Sydney Tops 41°C Under Fire', 'Bans; Fiji Gets FJD $4M Aid'],
     summary:
-      "Early-summer heat pushes western Sydney past 41°C under fire bans, while Australia pledges FJD $4M in Suva on Dec 5 for Fiji's El Niño drought.",
+      "Early-summer heat pushes western Sydney past 41°C under total fire bans, while Australia pledges FJD $4M in Suva on Dec 5 for Fiji's El Niño drought disaster.",
     miniSvg: `
-      <svg viewBox="0 0 106 64" width="106" height="64" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="m6-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6B1D1A"/><stop offset="58%" stop-color="#C2410C"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient>
-          <radialGradient id="m6-s" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FEF9C3"/><stop offset="70%" stop-color="#FDE047"/><stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/></radialGradient>
-        </defs>
-        <rect width="106" height="64" fill="url(#m6-b)"/>
-        <circle cx="52" cy="34" r="22" fill="url(#m6-s)"/>
-        <circle cx="52" cy="34" r="13" fill="#FEF08A"/>
-        <rect x="0" y="51" width="106" height="13" fill="#1F0D09"/>
-        <path d="M6 51 Q30 26 54 51" fill="none" stroke="#1F0D09" stroke-width="3.4"/>
-        <line x1="10" y1="44" x2="50" y2="44" stroke="#1F0D09" stroke-width="2.4"/>
-        <path d="M60 51 Q70 31 82 51 Z" fill="#1F0D09" stroke="#FDE68A" stroke-opacity="0.5" stroke-width="0.8"/>
-        <path d="M74 51 Q86 25 100 51 Z" fill="#1F0D09" stroke="#FDE68A" stroke-opacity="0.6" stroke-width="0.8"/>
+      <svg viewBox="0 0 98 60" width="98" height="60" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="e6-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7C2D12"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient></defs>
+        <rect width="98" height="60" fill="url(#e6-s)"/>
+        <circle cx="49" cy="31" r="15" fill="#FEF08A"/>
+        <rect x="0" y="48" width="98" height="12" fill="#1F0D09"/>
+        <path d="M6 48 Q29 25 52 48" fill="none" stroke="#1F0D09" stroke-width="3.2"/>
+        <line x1="10" y1="42" x2="48" y2="42" stroke="#1F0D09" stroke-width="2.2"/>
+        <path d="M57 48 Q66 30 76 48 Z" fill="#1F0D09"/>
+        <path d="M70 48 Q81 24 94 48 Z" fill="#1F0D09"/>
       </svg>
     `,
   },
   {
     num: 7,
-    lon: 77.2,
-    lat: 28.6,
-    mapLabel: 'INDIA · SPICEJET',
-    labelDx: 8,
-    labelDy: 38,
-    anchor: 'middle',
+    lon: 138.0,
+    lat: -3.5,
+    mapLabel: 'PAPUA · 62 DEAD',
+    labelDx: -14,
+    labelDy: 14,
+    anchor: 'end',
     pinColor: '#E11D48',
-    kicker: 'SOUTH ASIA · AVIATION',
-    stat: 'DEC 5–10 HALT',
+    kicker: 'ASIA-PACIFIC · UNREST & AIR',
+    stat: '62 DEAD · SPICEJET',
     barBg: '#231020',
     accent: '#E11D48',
-    headline: ['SpiceJet Grounds Scheduled', 'Flights Through Dec 10'],
+    headline: ['Papua Unrest Toll Hits 62;', 'SpiceJet Halts All Flights'],
     summary:
-      'Indian budget airline SpiceJet halts all scheduled flights Dec 5–10 amid fuel dues, a shrunk fleet and a $114M UK court ruling, stranding flyers.',
+      "Indonesia's Papua unrest toll hits 62 across Jayapura and Paniai; in India, SpiceJet halts all scheduled flights Dec 5–10 amid a $114M court debt.",
     miniSvg: `
-      <svg viewBox="0 0 106 64" width="106" height="64" xmlns="http://www.w3.org/2000/svg">
-        <defs><linearGradient id="m7-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#101B2E"/><stop offset="100%" stop-color="#223552"/></linearGradient></defs>
-        <rect width="106" height="64" fill="url(#m7-s)"/>
-        <rect x="0" y="49" width="106" height="15" fill="#0A101A"/>
-        <line x1="6" y1="56" x2="100" y2="56" stroke="#FBBF24" stroke-width="1.8" stroke-dasharray="8 6"/>
-        <path d="M18 35 L9 18 L21 18 L32 35 Z" fill="#DC2626"/>
-        <path d="M18 34 L82 34 Q91 34 95 40 L18 43 Z" fill="#F1F5F9"/>
-        <rect x="20" y="39.5" width="69" height="2.6" fill="#DC2626"/>
-        <path d="M84 35.5 L90 35.5 L92 38 L84 38 Z" fill="#0F172A"/>
-        <line x1="80" y1="43" x2="80" y2="49" stroke="#94A3B8" stroke-width="1.8"/>
-        <line x1="52" y1="43" x2="52" y2="49" stroke="#94A3B8" stroke-width="1.8"/>
-        <rect x="86" y="43" width="16" height="5.5" rx="1" fill="#DC2626" stroke="#FEF08A" stroke-width="1"/>
+      <svg viewBox="0 0 98 60" width="98" height="60" xmlns="http://www.w3.org/2000/svg">
+        <rect width="98" height="60" fill="#141F33"/>
+        <rect x="0" y="46" width="98" height="14" fill="#0B111B"/>
+        <line x1="6" y1="53" x2="92" y2="53" stroke="#FBBF24" stroke-width="1.6" stroke-dasharray="6 5"/>
+        <path d="M16 32 L8 18 L18 18 L28 32 Z" fill="#DC2626"/>
+        <path d="M16 31 L77 31 Q86 31 90 37 L16 40 Z" fill="#F1F5F9"/>
+        <rect x="18" y="36.5" width="65" height="2.4" fill="#DC2626"/>
+        <rect x="78" y="40" width="15" height="5.5" fill="#DC2626" stroke="#FEF08A" stroke-width="0.9"/>
       </svg>
     `,
   },
@@ -396,27 +351,22 @@ const STORIES = [
     accent: '#0284C7',
     headline: ['Leaflets Over Havana; Brazil', 'Warns on Mercosur Rift'],
     summary:
-      "Cuba condemns an airspace breach after a plane drops leaflets over Havana; Brazil's Lula warns Mercosur is unraveling over bilateral deals.",
+      "Cuba condemns an airspace breach and scrambles jets after a plane drops leaflets on Havana; Brazil's Lula warns Mercosur is unraveling over bilateral pacts.",
     miniSvg: `
-      <svg viewBox="0 0 106 64" width="106" height="64" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="m8-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#072238"/><stop offset="100%" stop-color="#0D486A"/></linearGradient>
-          <linearGradient id="m8-b" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#FEF08A" stop-opacity="0.5"/><stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/></linearGradient>
-        </defs>
-        <rect width="106" height="64" fill="url(#m8-s)"/>
-        <rect x="0" y="51" width="106" height="13" fill="#041D2F"/>
-        <polygon points="82,27 106,18 106,36 82,30" fill="url(#m8-b)"/>
-        <polygon points="70,51 74,28 82,28 86,51" fill="#0A1726"/>
-        <rect x="72" y="25" width="12" height="4" fill="#FDE047"/>
-        <g transform="translate(32, 13) scale(1.1) rotate(-10)">
+      <svg viewBox="0 0 98 60" width="98" height="60" xmlns="http://www.w3.org/2000/svg">
+        <rect width="98" height="60" fill="#08304B"/>
+        <rect x="0" y="48" width="98" height="12" fill="#041D2F"/>
+        <polygon points="65,48 69,26 77,26 81,48" fill="#0A1726"/>
+        <rect x="67" y="23" width="12" height="4" fill="#FDE047"/>
+        <g transform="translate(31, 12) rotate(-10)">
           <path d="M0 4 L18 1 L22 3.5 L18 6 L0 6 Z" fill="#FFFFFF"/>
           <polygon points="7,2 13,-4 16,-4 12,2" fill="#CBD5E1"/>
         </g>
         <g fill="#FFFFFF">
-          <rect x="16" y="29" width="6.5" height="4" transform="rotate(-16 16 29)"/>
-          <rect x="33" y="34" width="6.5" height="4" transform="rotate(14 33 34)"/>
-          <rect x="24" y="42" width="6.5" height="4" transform="rotate(-22 24 42)"/>
-          <rect x="48" y="39" width="6.5" height="4" transform="rotate(18 48 39)"/>
+          <rect x="16" y="27" width="6" height="3.8" transform="rotate(-16 16 27)"/>
+          <rect x="31" y="32" width="6" height="3.8" transform="rotate(14 31 32)"/>
+          <rect x="23" y="39" width="6" height="3.8" transform="rotate(-22 23 39)"/>
+          <rect x="44" y="37" width="6" height="3.8" transform="rotate(18 44 37)"/>
         </g>
       </svg>
     `,
@@ -425,32 +375,27 @@ const STORIES = [
     num: 9,
     lon: 161.4,
     lat: 56.6,
-    mapLabel: 'SHIVELUCH',
-    labelDx: -14,
+    mapLabel: 'SHIVELUCH · 10 KM',
+    labelDx: -15,
     labelDy: -8,
     anchor: 'end',
     pinColor: '#D97706',
-    kicker: 'EARTH & UN · PACIFIC',
-    stat: '10 KM RED ALERT',
+    kicker: 'EARTH & NUCLEAR · RUSSIA',
+    stat: '10 KM ASH · SAROV 5',
     barBg: '#291714',
     accent: '#D97706',
-    headline: ['Shiveluch Blasts 10 km Plume;', 'UN Marks World Soil Day'],
+    headline: ['Shiveluch 10 km Red Alert;', 'Sarov Nuclear Site Blast Kills 5'],
     summary:
-      "Russia's Shiveluch volcano blasts a 10 km ash column, triggering a Red aviation alert on North Pacific routes; UN & FAO mark World Soil Day.",
+      "Shiveluch erupts a 10 km ash plume, prompting a North Pacific Red air alert; a blast at Russia's Sarov nuclear center kills 5 (no radiation leak).",
     miniSvg: `
-      <svg viewBox="0 0 106 64" width="106" height="64" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="m9-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#172036"/><stop offset="100%" stop-color="#3B211A"/></linearGradient>
-          <radialGradient id="m9-l" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FEF08A"/><stop offset="50%" stop-color="#F97316"/><stop offset="100%" stop-color="#DC2626" stop-opacity="0"/></radialGradient>
-        </defs>
-        <rect width="106" height="64" fill="url(#m9-s)"/>
-        <line x1="6" y1="12" x2="100" y2="12" stroke="#FCA5A5" stroke-opacity="0.35" stroke-width="0.9" stroke-dasharray="2.5 2.5"/>
-        <ellipse cx="53" cy="16" rx="32" ry="8.5" fill="#A8A29E" stroke="#E7E5E4" stroke-opacity="0.4" stroke-width="0.9"/>
-        <polygon points="42,39 46,20 60,20 64,39" fill="#78716C"/>
-        <circle cx="53" cy="36" r="12" fill="url(#m9-l)"/>
-        <polygon points="16,54 45,35 61,35 90,54" fill="#1C1917"/>
-        <polygon points="45,35 41,43 53,40 61,43 61,35" fill="#F1F5F9" fill-opacity="0.78"/>
-        <rect x="0" y="53" width="106" height="11" fill="#143628"/>
+      <svg viewBox="0 0 98 60" width="98" height="60" xmlns="http://www.w3.org/2000/svg">
+        <rect width="98" height="60" fill="#1E1C2E"/>
+        <line x1="6" y1="12" x2="92" y2="12" stroke="#FCA5A5" stroke-opacity="0.35" stroke-width="0.9" stroke-dasharray="2.5 2.5"/>
+        <ellipse cx="49" cy="15" rx="30" ry="8" fill="#A8A29E"/>
+        <polygon points="39,37 43,19 55,19 59,37" fill="#78716C"/>
+        <circle cx="49" cy="35" r="10" fill="#F97316" fill-opacity="0.82"/>
+        <polygon points="15,52 42,33 56,33 83,52" fill="#1C1917"/>
+        <rect x="0" y="50" width="98" height="10" fill="#143628"/>
       </svg>
     `,
   },
@@ -459,10 +404,9 @@ const STORIES = [
 function buildWorldMapSvg() {
   const landPaths = LANDMASSES.map(
     (poly) =>
-      `<path d="${smoothClosedPath(poly)}" fill="url(#land-grad)" stroke="#74AAB4" stroke-width="1.05" stroke-linejoin="round"/>`,
+      `<path d="${polyPath(poly)}" fill="url(#land-grad)" stroke="#6AA1AC" stroke-width="0.95" stroke-linejoin="round"/>`,
   ).join('\n');
 
-  // Subtle lat/lon graticule with crisp coordinate markings
   const graticule = [];
   for (const [lat, lbl] of [
     [60, '60°N'],
@@ -470,12 +414,12 @@ function buildWorldMapSvg() {
     [0, '0° EQ'],
     [-30, '30°S'],
   ]) {
-    const [, y] = proj(8, lat);
+    const [, y] = proj(0, lat);
     graticule.push(
-      `<line x1="0" y1="${y}" x2="${MAP_W}" y2="${y}" stroke="#38BDF8" stroke-opacity="${lat === 0 ? '0.26' : '0.10'}" stroke-width="${lat === 0 ? '1.1' : '0.7'}" ${lat === 0 ? 'stroke-dasharray="4 4"' : ''}/>`,
+      `<line x1="0" y1="${y}" x2="${MAP_W}" y2="${y}" stroke="#38BDF8" stroke-opacity="${lat === 0 ? '0.24' : '0.10'}" stroke-width="${lat === 0 ? '1.1' : '0.7'}" ${lat === 0 ? 'stroke-dasharray="4 4"' : ''}/>`,
     );
     graticule.push(
-      `<text x="8" y="${y - 3}" fill="#7DD3FC" fill-opacity="0.48" font-family="Barlow Condensed, Inter, sans-serif" font-size="8.5" font-weight="700">${lbl}</text>`,
+      `<text x="8" y="${y - 3}" fill="#7DD3FC" fill-opacity="0.45" font-family="Barlow Condensed, Inter, sans-serif" font-size="8.5" font-weight="700">${lbl}</text>`,
     );
   }
   for (const lon of [-120, -60, 0, 60, 120]) {
@@ -483,11 +427,13 @@ function buildWorldMapSvg() {
     graticule.push(`<line x1="${x}" y1="0" x2="${x}" y2="${MAP_H}" stroke="#38BDF8" stroke-opacity="0.09" stroke-width="0.7"/>`);
   }
 
-  // Regional visual connectors
+  // Secondary regional indicators (Fiji, Mercosur, New Delhi SpiceJet, Sarov)
   const [sx, sy] = proj(151.2, -33.9);
   const [fx, fy] = proj(178.4, -18.1);
   const [hx, hy] = proj(-82.4, 23.1);
   const [mx, my] = proj(-56.2, -34.9);
+  const [ix, iy] = proj(77.2, 28.6);
+  const [px, py] = proj(138.0, -3.5);
   const [vx, vy] = proj(161.4, 56.6);
 
   const pins = STORIES.map((s) => {
@@ -495,19 +441,18 @@ function buildWorldMapSvg() {
     const lx = x + s.labelDx;
     const ly = y + s.labelDy;
     const anchor = s.anchor || 'start';
-    const boxW = s.mapLabel.length * 7.6 + 15;
+    const boxW = s.mapLabel.length * 7.2 + 14;
     const bx = anchor === 'end' ? lx - boxW : anchor === 'middle' ? lx - boxW / 2 : lx;
     const lineTargetX = anchor === 'end' ? bx + boxW : anchor === 'middle' ? lx : bx;
     const lineTargetY = ly - 2;
     return `
       <g>
-        <line x1="${x}" y1="${y}" x2="${lineTargetX}" y2="${lineTargetY}" stroke="${s.pinColor}" stroke-opacity="0.85" stroke-width="1.35"/>
-        <circle cx="${x}" cy="${y}" r="16" fill="${s.pinColor}" fill-opacity="0.16"/>
-        <circle cx="${x}" cy="${y}" r="11" fill="${s.pinColor}" fill-opacity="0.28"/>
-        <circle cx="${x}" cy="${y}" r="8.6" fill="${s.pinColor}" stroke="#FFFFFF" stroke-width="1.6"/>
-        <text x="${x}" y="${y + 3.6}" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="11.4" font-weight="800">${s.num}</text>
-        <rect x="${bx}" y="${ly - 11}" width="${boxW}" height="17.5" rx="3" fill="#04101C" fill-opacity="0.95" stroke="${s.pinColor}" stroke-width="1.25"/>
-        <text x="${bx + boxW / 2}" y="${ly + 1.8}" text-anchor="middle" fill="#F8FAFC" font-family="Barlow Condensed, Inter, sans-serif" font-size="11.8" font-weight="800" letter-spacing="0.65">${s.mapLabel}</text>
+        <line x1="${x}" y1="${y}" x2="${lineTargetX}" y2="${lineTargetY}" stroke="${s.pinColor}" stroke-opacity="0.82" stroke-width="1.3"/>
+        <circle cx="${x}" cy="${y}" r="14" fill="${s.pinColor}" fill-opacity="0.22"/>
+        <circle cx="${x}" cy="${y}" r="8.2" fill="${s.pinColor}" stroke="#FFFFFF" stroke-width="1.5"/>
+        <text x="${x}" y="${y + 3.4}" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="11" font-weight="800">${s.num}</text>
+        <rect x="${bx}" y="${ly - 10.5}" width="${boxW}" height="16.8" rx="2.5" fill="#05111E" fill-opacity="0.95" stroke="${s.pinColor}" stroke-width="1.2"/>
+        <text x="${bx + boxW / 2}" y="${ly + 1.6}" text-anchor="middle" fill="#F8FAFC" font-family="Barlow Condensed, Inter, sans-serif" font-size="11.2" font-weight="800" letter-spacing="0.6">${s.mapLabel}</text>
       </g>
     `;
   }).join('\n');
@@ -516,55 +461,63 @@ function buildWorldMapSvg() {
     <svg viewBox="0 0 ${MAP_W} ${MAP_H}" width="${MAP_W}" height="${MAP_H}" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="ocean-bg" cx="50%" cy="46%" r="68%">
-          <stop offset="0%" stop-color="#0F2A46"/>
-          <stop offset="65%" stop-color="#091B30"/>
+          <stop offset="0%" stop-color="#0E2844"/>
+          <stop offset="68%" stop-color="#081A2E"/>
           <stop offset="100%" stop-color="#051120"/>
         </radialGradient>
         <linearGradient id="land-grad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#32555E"/>
-          <stop offset="100%" stop-color="#223C46"/>
+          <stop offset="0%" stop-color="#2E5059"/>
+          <stop offset="100%" stop-color="#213A44"/>
         </linearGradient>
       </defs>
       <rect width="${MAP_W}" height="${MAP_H}" fill="url(#ocean-bg)"/>
       ${graticule.join('\n')}
       ${landPaths}
-      <!-- Subtle red aviation alert ring around Shiveluch Kamchatka -->
-      <circle cx="${vx}" cy="${vy}" r="22" fill="none" stroke="#EF4444" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="3 2.5"/>
-      <!-- Regional companion arcs (Sydney-Fiji & Havana-Mercosur) -->
-      <path d="M${sx},${sy} Q${(sx + fx) / 2},${Math.min(sy, fy) - 18} ${fx},${fy}" fill="none" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="3 3" stroke-opacity="0.85"/>
-      <circle cx="${fx}" cy="${fy}" r="4.5" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1.1"/>
-      <text x="${fx - 7}" y="${fy - 7}" text-anchor="end" fill="#BAE6FD" font-family="Barlow Condensed, Inter, sans-serif" font-size="10.2" font-weight="800">FIJI $4M</text>
-      <path d="M${hx},${hy} Q${(hx + mx) / 2 - 24},${(hy + my) / 2} ${mx},${my}" fill="none" stroke="#FBBF24" stroke-width="1.4" stroke-dasharray="3 3" stroke-opacity="0.78"/>
-      <circle cx="${mx}" cy="${my}" r="4.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.1"/>
-      <text x="${mx + 8}" y="${my + 3.5}" fill="#FDE68A" font-family="Barlow Condensed, Inter, sans-serif" font-size="10.2" font-weight="800">MERCOSUR</text>
-      <!-- All 9 numbered global flashpoint pins -->
+      <!-- Red aviation alert ring around Kamchatka -->
+      <circle cx="${vx}" cy="${vy}" r="21" fill="none" stroke="#EF4444" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="3 2.5"/>
+      <!-- Regional companion links -->
+      <path d="M${sx},${sy} Q${(sx + fx) / 2},${Math.min(sy, fy) - 18} ${fx},${fy}" fill="none" stroke="#38BDF8" stroke-width="1.4" stroke-dasharray="3 3" stroke-opacity="0.82"/>
+      <circle cx="${fx}" cy="${fy}" r="4.2" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1"/>
+      <text x="${fx - 6}" y="${fy - 7}" text-anchor="end" fill="#BAE6FD" font-family="Barlow Condensed, Inter, sans-serif" font-size="9.8" font-weight="800">FIJI $4M</text>
+      <path d="M${hx},${hy} Q${(hx + mx) / 2 - 24},${(hy + my) / 2} ${mx},${my}" fill="none" stroke="#FBBF24" stroke-width="1.3" stroke-dasharray="3 3" stroke-opacity="0.76"/>
+      <circle cx="${mx}" cy="${my}" r="4.2" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1"/>
+      <text x="${mx + 8}" y="${my + 3}" fill="#FDE68A" font-family="Barlow Condensed, Inter, sans-serif" font-size="9.8" font-weight="800">MERCOSUR</text>
+      <path d="M${ix},${iy} Q${(ix + px) / 2},${(iy + py) / 2 + 12} ${px},${py}" fill="none" stroke="#FB7185" stroke-width="1.2" stroke-dasharray="3 3" stroke-opacity="0.65"/>
+      <circle cx="${ix}" cy="${iy}" r="4" fill="#E11D48" stroke="#FFFFFF" stroke-width="1"/>
+      <text x="${ix}" y="${iy - 8}" text-anchor="middle" fill="#FECDD3" font-family="Barlow Condensed, Inter, sans-serif" font-size="9.5" font-weight="800">INDIA</text>
+      <!-- All 9 primary event pins -->
       ${pins}
-      <!-- Crisp map legend pill -->
-      <rect x="10" y="${MAP_H - 25}" width="306" height="18" rx="3" fill="#04101D" fill-opacity="0.93" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1"/>
-      <text x="163" y="${MAP_H - 12.2}" text-anchor="middle" fill="#BAE6FD" font-family="Barlow Condensed, Inter, sans-serif" font-size="11" font-weight="800" letter-spacing="0.9">9 VERIFIED GLOBAL FLASHPOINTS · ALL 6 INHABITED CONTINENTS</text>
+      <!-- Legend bar -->
+      <rect x="10" y="${MAP_H - 24}" width="318" height="17" rx="2.5" fill="#04101D" fill-opacity="0.92" stroke="#38BDF8" stroke-opacity="0.42" stroke-width="0.9"/>
+      <text x="169" y="${MAP_H - 12.2}" text-anchor="middle" fill="#BAE6FD" font-family="Barlow Condensed, Inter, sans-serif" font-size="10.6" font-weight="800" letter-spacing="0.9">9 GLOBAL FLASHPOINTS · ALL 6 INHABITED CONTINENTS · DEC 5</text>
     </svg>
   `;
 }
 
 function buildHtml() {
-  const cardsHtml = STORIES.map((s) => `
-    <article class="card">
-      <div class="card-banner" style="background:${s.barBg}; border-left: 4px solid ${s.accent};">
-        <div class="mini-art">${s.miniSvg.trim()}</div>
-        <div class="banner-info">
-          <div class="banner-top">
-            <span class="num-badge" style="background:${s.accent}">${s.num}</span>
-            <span class="kicker">${s.kicker}</span>
+  const cardsHtml = STORIES.map((s, idx) => {
+    const col = idx % 3;
+    const row = Math.floor(idx / 3);
+    const classes = ['card'];
+    if (col < 2) classes.push('border-right');
+    if (row < 2) classes.push('border-bottom');
+    return `
+      <article class="${classes.join(' ')}">
+        <div class="card-banner" style="background:${s.barBg}; border-left: 4px solid ${s.accent};">
+          <div class="mini-art">${s.miniSvg.trim()}</div>
+          <div class="banner-info">
+            <div class="banner-top">
+              <span class="num-badge" style="background:${s.accent}">${s.num}</span>
+              <span class="kicker">${s.kicker}</span>
+            </div>
+            <div class="stat-callout">${s.stat}</div>
           </div>
-          <div class="stat-callout">${s.stat}</div>
         </div>
-      </div>
-      <div class="card-text">
         <h2 class="headline">${s.headline[0]}<br/>${s.headline[1]}</h2>
         <p class="summary">${s.summary}</p>
-      </div>
-    </article>
-  `).join('\n');
+      </article>
+    `;
+  }).join('\n');
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -581,7 +534,7 @@ function buildHtml() {
       width: 1024px;
       height: 1024px;
       overflow: hidden;
-      background: #EFE9DC;
+      background: #F6F1E5;
       color: #111827;
       font-family: 'Inter', 'DejaVu Sans', sans-serif;
       -webkit-font-smoothing: antialiased;
@@ -589,10 +542,10 @@ function buildHtml() {
     .sheet {
       width: 1024px;
       height: 1024px;
-      padding: 11px 18px 9px 18px;
+      padding: 12px 18px 10px 18px;
       display: flex;
       flex-direction: column;
-      background: linear-gradient(180deg, #F6F1E5 0%, #EDE6D6 100%);
+      background: linear-gradient(180deg, #F8F4EA 0%, #F3EDE0 100%);
     }
     .masthead { flex: 0 0 auto; }
     .top-rule {
@@ -609,12 +562,12 @@ function buildHtml() {
     }
     .side-stamp {
       font-family: 'Barlow Condensed', 'Inter', sans-serif;
-      font-size: 12.2px;
+      font-size: 12px;
       font-weight: 800;
       letter-spacing: 1.4px;
       color: #334155;
       text-transform: uppercase;
-      width: 196px;
+      width: 190px;
     }
     .side-stamp.right { text-align: right; }
     h1.brand {
@@ -636,22 +589,21 @@ function buildHtml() {
       justify-content: center;
       gap: 14px;
       font-family: 'Barlow Condensed', 'Inter', sans-serif;
-      font-size: 22.5px;
+      font-size: 22px;
       font-weight: 800;
       letter-spacing: 3px;
       text-transform: uppercase;
     }
     .diamond { color: #EF4444; font-size: 12px; line-height: 1; }
     .map-frame {
-      flex: 0 0 302px;
+      flex: 0 0 290px;
       width: 988px;
-      height: 302px;
+      height: 290px;
       margin-top: 7px;
       border-radius: 5px;
       overflow: hidden;
       border: 1.5px solid #1E293B;
       background: #071526;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
     }
     .map-frame svg { width: 100%; height: 100%; display: block; }
     .grid {
@@ -659,33 +611,38 @@ function buildHtml() {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
-      gap: 8px 10px;
-      margin-top: 8px;
+      margin-top: 7px;
     }
     .card {
-      background: #FAF6EC;
-      border: 1px solid #D3C9B4;
-      border-radius: 5px;
-      overflow: hidden;
+      padding: 4px 8px 5px 8px;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
     }
+    .card:nth-child(3n+1) { padding-left: 0; }
+    .card:nth-child(3n) { padding-right: 0; }
+    .card.border-right { border-right: 1px solid #D4CBB7; }
+    .card.border-bottom { border-bottom: 1px solid #D4CBB7; }
+    .card:nth-child(n+4) { padding-top: 6px; }
     .card-banner {
-      height: 64px;
+      height: 60px;
+      border-radius: 4px;
+      overflow: hidden;
       display: flex;
       align-items: stretch;
-      flex: 0 0 64px;
+      flex: 0 0 60px;
+      border: 1px solid rgba(15, 23, 42, 0.25);
     }
     .mini-art {
-      width: 106px;
-      height: 64px;
-      flex: 0 0 106px;
-      border-right: 1px solid rgba(255, 255, 255, 0.16);
+      width: 98px;
+      height: 60px;
+      flex: 0 0 98px;
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
     }
     .mini-art svg { width: 100%; height: 100%; display: block; }
     .banner-info {
       flex: 1;
-      padding: 6px 9px;
+      padding: 5px 8px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -697,20 +654,20 @@ function buildHtml() {
       gap: 5px;
     }
     .num-badge {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       border-radius: 50%;
       color: #FFFFFF;
       font-family: 'Barlow Condensed', 'Inter', sans-serif;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex: 0 0 18px;
+      flex: 0 0 17px;
     }
     .kicker {
-      font-size: 8.5px;
+      font-size: 8.3px;
       font-weight: 800;
       letter-spacing: 0.5px;
       color: #CBD5E1;
@@ -722,21 +679,16 @@ function buildHtml() {
     .stat-callout {
       margin-top: 3px;
       font-family: 'Barlow Condensed', 'Inter', sans-serif;
-      font-size: 22px;
+      font-size: 20.5px;
       font-weight: 800;
       letter-spacing: 0.55px;
       color: #FFFFFF;
-      line-height: 1.04;
-    }
-    .card-text {
-      padding: 6px 9px 6px 9px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
+      line-height: 1.05;
     }
     .headline {
+      margin-top: 6px;
       font-family: 'Playfair Display', 'DejaVu Serif', Georgia, serif;
-      font-size: 17.5px;
+      font-size: 17.4px;
       font-weight: 800;
       font-variant-numeric: lining-nums;
       line-height: 1.14;
@@ -753,7 +705,7 @@ function buildHtml() {
     }
     .footer {
       flex: 0 0 auto;
-      margin-top: 6px;
+      margin-top: 5px;
       padding-top: 4px;
       border-top: 1.5px solid #1E293B;
       display: flex;
@@ -791,7 +743,7 @@ function buildHtml() {
     </section>
     <footer class="footer">
       <span>Saturday, 5 December 2026 · All 6 Continents · Verified World Dispatch</span>
-      <span>Sources: Reuters · AP · AFP · BBC · UN/FAO · SCOTUS · KVERT · DGCA</span>
+      <span>Sources: Reuters · AP · AFP · BBC · UN · SCOTUS · KVERT · DGCA</span>
     </footer>
   </main>
 </body>
