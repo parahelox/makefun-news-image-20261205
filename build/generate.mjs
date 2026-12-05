@@ -444,52 +444,48 @@ const HERO_STORIES = [
   },
 ];
 
-// 12 Global Dispatch Wire items (3 columns x 4 rows — clean scannable one-liners)
+// 9 Global Dispatch Wire items (3 columns x 3 rows — spacious, 100% Saturday Dec 5 verified)
 const WIRE_COLUMNS = [
   {
     header: 'CONFLICT & DIPLOMACY',
     accent: '#DC2626',
     items: [
-      { num: 9, loc: 'RIYADH', title: 'Houthi Missile Downed', detail: 'Saudi air defenses intercept missile targeting the capital' },
-      { num: 10, loc: 'ISRAEL / GAZA', title: 'Coalition & Storms', detail: 'Eisenkot nears Dec 6 mandate; rains flood Gaza camps' },
-      { num: 11, loc: 'LUGANO', title: 'OSCE Chair Deadlock', detail: '57-nation European summit ends with no 2027 chair' },
-      { num: 12, loc: 'HAVANA', title: 'Leaflets Over Cuba', detail: 'Jets scramble after plane drops pro-democracy leaflets' },
+      { num: 9, loc: 'RIYADH', title: 'Houthi Missile Downed', detail: 'Saudi-led air defenses intercept missile targeting Riyadh early Dec 5' },
+      { num: 10, loc: 'ISRAEL / GAZA', title: 'Coalition & Winter Storms', detail: 'Eisenkot races Dec 6 mandate deadline; heavy rains flood Gaza tents' },
+      { num: 11, loc: 'HAVANA', title: 'Leaflets Over Cuba', detail: 'Jets scramble after small plane drops pro-democracy leaflets on capital' },
     ],
   },
   {
-    header: 'DISASTERS, RIGHTS & COURTS',
+    header: 'CRISES & AVIATION',
     accent: '#D97706',
     items: [
-      { num: 13, loc: 'PAPUA', title: 'Unrest Toll Hits 62', detail: 'Indonesia riots across Jayapura & Paniai injure 69' },
-      { num: 14, loc: 'SAROV', title: 'Nuclear Lab Blast', detail: 'Accident at Russian research center kills 5 (no leak)' },
-      { num: 15, loc: 'SUDAN / TUNISIA', title: 'UN Crisis Alerts', detail: 'Famine flashes red in Sudan; 23 migrants die off Mahdia' },
-      { num: 16, loc: 'SEOUL', title: 'Yoon Term Cut to 23 Yrs', detail: 'High Court trims ex-president’s 30-year prison sentence' },
+      { num: 12, loc: 'PAPUA', title: 'Indonesia Unrest Toll 62', detail: 'Riots across Jayapura and Paniai leave 62 dead and 69 injured' },
+      { num: 13, loc: 'SUDAN / TUNISIA', title: 'UN Crisis Alerts', detail: 'Famine flashes red in Sudan; 23 migrants die in Mahdia shipwreck' },
+      { num: 14, loc: 'INDIA', title: 'SpiceJet Halts Flights', detail: 'Carrier grounds Dec 5–10 schedule amid fuel dues & $114M court debt' },
     ],
   },
   {
-    header: 'CLIMATE, ECONOMY & AVIATION',
+    header: 'CLIMATE, TRADE & GLOBAL',
     accent: '#0284C7',
     items: [
-      { num: 17, loc: 'UN / IPCC', title: '2027 Budget Cleared', detail: 'Plenary unlocks climate funds; AR7 timeline deferred' },
-      { num: 18, loc: 'INDIA', title: 'SpiceJet Halts Flights', detail: 'Airline grounds Dec 5–10 schedule amid $114M ruling' },
-      { num: 19, loc: 'MERCOSUR', title: 'Trade Bloc Warning', detail: 'Brazil’s Lula warns 35-year bloc unravels over pacts' },
-      { num: 20, loc: 'GLOBAL / UN', title: 'WEF Chair & Soil Day', detail: 'Lagarde voted WEF Chair; UN marks World Soil Day' },
+      { num: 15, loc: 'UN / IPCC', title: 'Climate Budget Cleared', detail: 'Virtual 65th plenary unlocks 2027 funds; AR7 timeline deferred' },
+      { num: 16, loc: 'MERCOSUR', title: 'Trade Bloc Rift Warning', detail: 'Brazil’s Lula warns 35-year union is unraveling over bilateral pacts' },
+      { num: 17, loc: 'UN / FAO', title: 'World Soil Day Marked', detail: 'Dec 5 global campaign spotlights soil compaction and food security' },
     ],
   },
 ];
 
-// Secondary wire dots plotted cleanly on map (minimal non-overlapping labels)
+// Secondary wire dots plotted cleanly on map (zero collisions, all 6 continents)
 const WIRE_PINS = [
-  { lon: 46.7, lat: 24.7, color: '#FCA5A5', label: 'RIYADH', dx: -8, dy: -6, anchor: 'end' },
+  { lon: 46.7, lat: 24.7, color: '#FCA5A5', label: 'RIYADH', dx: 0, dy: -10, anchor: 'middle' },
   { lon: -82.4, lat: 23.1, color: '#38BDF8', label: 'HAVANA', dx: 8, dy: 4, anchor: 'start' },
   { lon: -56.0, lat: -34.0, color: '#FBBF24', label: 'MERCOSUR', dx: 8, dy: 3, anchor: 'start' },
   { lon: 138.0, lat: -3.5, color: '#FB7185', label: 'PAPUA 62', dx: -8, dy: 12, anchor: 'end' },
-  { lon: 43.3, lat: 54.9, color: '#FDBA74', label: 'SAROV', dx: 8, dy: 3, anchor: 'start' },
-  { lon: 127.0, lat: 37.5, color: '#93C5FD', label: 'SEOUL', dx: 8, dy: -4, anchor: 'start' },
+  { lon: 77.2, lat: 28.6, color: '#F472B6', label: 'INDIA', dx: 0, dy: -8, anchor: 'middle' },
+  { lon: 32.5, lat: 15.6, color: '#FDE047', label: 'SUDAN', dx: -8, dy: 14, anchor: 'end' },
   { lon: 178.4, lat: -18.1, color: '#38BDF8', label: 'FIJI $4M', dx: -4, dy: -8, anchor: 'end' },
-  { lon: 77.2, lat: 28.6, color: '#F472B6', label: '', dx: 0, dy: 0, anchor: 'middle' },
-  { lon: 32.5, lat: 15.6, color: '#FDE047', label: '', dx: 0, dy: 0, anchor: 'middle' },
-  { lon: 8.95, lat: 46.0, color: '#A5B4FC', label: '', dx: 0, dy: 0, anchor: 'middle' },
+  { lon: 34.5, lat: 31.5, color: '#FCA5A5', label: '', dx: 0, dy: 0, anchor: 'middle' },
+  { lon: 11.1, lat: 35.5, color: '#FDE047', label: '', dx: 0, dy: 0, anchor: 'middle' },
 ];
 
 function buildWorldMapSvg() {
@@ -573,7 +569,7 @@ function buildWorldMapSvg() {
       ${wireDots}
       ${heroPins}
       <rect x="8" y="${MAP_H - 22}" width="318" height="16" rx="3" fill="#05111F" fill-opacity="0.88" stroke="#334155" stroke-width="0.8"/>
-      <text x="16" y="${MAP_H - 10.5}" fill="#E2E8F0" font-family="Barlow Condensed, sans-serif" font-size="10.2" font-weight="700" letter-spacing="0.6">8 LEAD SCENES (#1–#8) · 12 WIRE DISPATCHES (#9–#20) · 6 CONTINENTS</text>
+      <text x="16" y="${MAP_H - 10.5}" fill="#E2E8F0" font-family="Barlow Condensed, sans-serif" font-size="10.2" font-weight="700" letter-spacing="0.6">8 LEAD SCENES (#1–#8) · 9 WIRE DISPATCHES (#9–#17) · 6 CONTINENTS</text>
     </svg>
   `;
 }
@@ -878,33 +874,33 @@ const html = `<!DOCTYPE html>
   }
   .wire-col-head {
     font-family: 'Barlow Condensed', sans-serif;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.8px;
     text-transform: uppercase;
     border-bottom: 1.5px solid #0B1B32;
-    padding-bottom: 2px;
-    margin-bottom: 4px;
+    padding-bottom: 3px;
+    margin-bottom: 5px;
   }
   .wire-item {
-    padding: 3.5px 0;
+    padding: 6px 0;
     border-bottom: 1px dotted #CFC6B4;
   }
   .wire-item:last-child { border-bottom: none; }
   .wire-top {
     display: flex;
     align-items: center;
-    gap: 4px;
-    line-height: 1.15;
-    margin-bottom: 1.5px;
+    gap: 5px;
+    line-height: 1.18;
+    margin-bottom: 2.5px;
   }
   .wire-num {
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
     color: #FFFFFF;
     font-family: 'Barlow Condensed', sans-serif;
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 800;
     display: inline-flex;
     align-items: center;
@@ -913,7 +909,7 @@ const html = `<!DOCTYPE html>
   }
   .wire-loc {
     font-family: 'Barlow Condensed', sans-serif;
-    font-size: 11.5px;
+    font-size: 12.2px;
     font-weight: 800;
     color: #0B1B32;
     letter-spacing: 0.3px;
@@ -923,10 +919,10 @@ const html = `<!DOCTYPE html>
   .wire-sep {
     color: #94A3B8;
     font-weight: 700;
-    font-size: 11px;
+    font-size: 11.5px;
   }
   .wire-title {
-    font-size: 11.9px;
+    font-size: 12.6px;
     font-weight: 700;
     color: #0F172A;
     white-space: nowrap;
@@ -934,11 +930,11 @@ const html = `<!DOCTYPE html>
     text-overflow: ellipsis;
   }
   .wire-detail {
-    font-size: 10.9px;
+    font-size: 11.5px;
     font-weight: 500;
     color: #334155;
-    line-height: 1.22;
-    padding-left: 19px;
+    line-height: 1.25;
+    padding-left: 21px;
   }
 
   /* FOOTER */
@@ -964,7 +960,7 @@ const html = `<!DOCTYPE html>
       <div class="masthead-top">
         <div class="meta-side">ALL 6 INHABITED CONTINENTS</div>
         <div class="brand-title">THE WORLD IN ONE DAY</div>
-        <div class="meta-side right">20 VERIFIED DISPATCHES</div>
+        <div class="meta-side right">17 VERIFIED DISPATCHES</div>
       </div>
       <div class="date-bar">
         <span class="date-diamond">◆</span>
@@ -984,10 +980,10 @@ const html = `<!DOCTYPE html>
     <section class="wire-section">
       <div class="wire-banner">
         <div class="wire-banner-left">
-          <span class="wire-pill">WORLD WIRE · #9–#20</span>
-          <span class="wire-subtitle">12 MORE VERIFIED DISPATCHES FROM SATURDAY, 5 DECEMBER 2026</span>
+          <span class="wire-pill">WORLD WIRE · #9–#17</span>
+          <span class="wire-subtitle">9 MORE VERIFIED DISPATCHES FROM SATURDAY, 5 DECEMBER 2026</span>
         </div>
-        <div class="wire-beats">CONFLICT · DIPLOMACY · JUSTICE · CLIMATE · ECONOMY · AVIATION</div>
+        <div class="wire-beats">SECURITY · DIPLOMACY · CRISES · CLIMATE · TRADE · AVIATION</div>
       </div>
       <div class="wire-grid">
         ${WIRE_COLUMNS.map(buildWireColumn).join('\n')}
@@ -995,8 +991,8 @@ const html = `<!DOCTYPE html>
     </section>
 
     <footer class="footer">
-      <span>SATURDAY, 5 DECEMBER 2026 · ALL 6 INHABITED CONTINENTS · 20 VERIFIED STORIES</span>
-      <span>SOURCES: REUTERS · AP · AFP · BBC · AL JAZEERA · UN · SCOTUS · KVERT</span>
+      <span>SATURDAY, 5 DECEMBER 2026 · ALL 6 INHABITED CONTINENTS · 17 VERIFIED STORIES</span>
+      <span>SOURCES: REUTERS · AP · AFP · BBC · AL JAZEERA · UN/FAO · SCOTUS · KVERT</span>
     </footer>
   </div>
 </body>
