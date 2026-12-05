@@ -173,6 +173,9 @@ const HERO_STORIES = [
         <!-- ocean wake & waves -->
         <path d="M16 80 Q40 76 64 80 T112 80 T160 80" fill="none" stroke="#7DD3FC" stroke-opacity="0.55" stroke-width="1.5"/>
         <path d="M192 84 Q220 80 248 84 T304 84" fill="none" stroke="#7DD3FC" stroke-opacity="0.42" stroke-width="1.4"/>
+        <!-- rescue tag -->
+        <rect x="252" y="8" width="58" height="16" rx="2.5" fill="#071529" fill-opacity="0.90" stroke="#38BDF8" stroke-width="0.9"/>
+        <text x="281" y="19" text-anchor="middle" fill="#7DD3FC" font-family="Barlow Condensed, sans-serif" font-size="10" font-weight="800">USV RESCUE</text>
       </svg>
     `,
   },
@@ -268,6 +271,9 @@ const HERO_STORIES = [
           <rect x="188" y="55" width="3.5" height="3.5"/><rect x="198" y="62" width="3.5" height="3.5"/>
           <rect x="268" y="58" width="3.5" height="3.5"/>
         </g>
+        <!-- district tag -->
+        <rect x="242" y="8" width="68" height="16" rx="2.5" fill="#091124" fill-opacity="0.90" stroke="#FB923C" stroke-width="0.9"/>
+        <text x="276" y="19" text-anchor="middle" fill="#FDBA74" font-family="Barlow Condensed, sans-serif" font-size="10" font-weight="800">DNIPROVSKYI</text>
       </svg>
     `,
   },
@@ -302,16 +308,25 @@ const HERO_STORIES = [
         <polygon points="232,76 280,30 318,76" fill="#1F2421"/>
         <!-- expressway tunnel portal -->
         <rect x="76" y="14" width="166" height="62" rx="4" fill="#3F3F46" stroke="#71717A" stroke-width="1.4"/>
+        <path d="M98 76 L98 44 A61 34 0 0 1 220 44 L220 76" fill="none" stroke="#A1A1AA" stroke-opacity="0.45" stroke-width="1.5"/>
         <path d="M102 76 L102 45 A57 32 0 0 1 216 45 L216 76 Z" fill="url(#h4-fire)"/>
         <!-- smoke plumes rising -->
-        <ellipse cx="142" cy="18" rx="28" ry="10" fill="#52525B" fill-opacity="0.75"/>
-        <ellipse cx="176" cy="12" rx="34" ry="11" fill="#3F3F46" fill-opacity="0.65"/>
+        <ellipse cx="138" cy="18" rx="30" ry="10" fill="#52525B" fill-opacity="0.78"/>
+        <ellipse cx="176" cy="11" rx="36" ry="11" fill="#3F3F46" fill-opacity="0.70"/>
+        <ellipse cx="158" cy="23" rx="22" ry="7" fill="#71717A" fill-opacity="0.45"/>
         <!-- semi-trailer silhouette -->
         <rect x="122" y="54" width="54" height="18" fill="#1C0C08"/>
         <rect x="178" y="58" width="16" height="14" fill="#1C0C08"/>
-        <!-- highway deck -->
+        <!-- highway deck & emergency response beacons -->
         <polygon points="102,76 216,76 272,96 46,96" fill="#111317"/>
         <line x1="159" y1="77" x2="159" y2="95" stroke="#FBBF24" stroke-width="2.2" stroke-dasharray="4.5 3"/>
+        <circle cx="96" cy="87" r="7" fill="#EF4444" fill-opacity="0.45"/>
+        <circle cx="96" cy="87" r="2.5" fill="#FCA5A5"/>
+        <circle cx="222" cy="87" r="7" fill="#3B82F6" fill-opacity="0.45"/>
+        <circle cx="222" cy="87" r="2.5" fill="#93C5FD"/>
+        <!-- tunnel tag -->
+        <rect x="252" y="8" width="58" height="16" rx="2.5" fill="#230C0A" fill-opacity="0.90" stroke="#FB923C" stroke-width="0.9"/>
+        <text x="281" y="19" text-anchor="middle" fill="#FDBA74" font-family="Barlow Condensed, sans-serif" font-size="10" font-weight="800">JIKENG TUNNEL</text>
       </svg>
     `,
   },
@@ -333,25 +348,55 @@ const HERO_STORIES = [
     scene: `
       <svg viewBox="0 0 318 96" preserveAspectRatio="xMidYMid slice" width="318" height="96" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="h5-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#051E17"/><stop offset="100%" stop-color="#0C3529"/></linearGradient>
+          <linearGradient id="h5-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#051E17"/><stop offset="100%" stop-color="#0E3B2D"/></linearGradient>
+          <radialGradient id="h5-marble" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="45%" stop-color="#7DD3FC"/><stop offset="100%" stop-color="#0284C7"/></radialGradient>
         </defs>
         <rect width="318" height="96" fill="url(#h5-bg)"/>
-        <rect x="0" y="79" width="318" height="17" fill="#081712"/>
-        <!-- 5 colorful Gambian candidate ballot drums -->
-        <rect x="28" y="46" width="44" height="35" rx="3" fill="#DC2626"/>
-        <rect x="40" y="42" width="20" height="4" rx="1" fill="#FCA5A5"/>
-        <rect x="86" y="40" width="48" height="41" rx="3" fill="#F59E0B" stroke="#FEF08A" stroke-width="1.5"/>
-        <rect x="100" y="36" width="20" height="4" rx="1" fill="#FEF08A"/>
-        <rect x="148" y="46" width="44" height="35" rx="3" fill="#2563EB"/>
-        <rect x="160" y="42" width="20" height="4" rx="1" fill="#93C5FD"/>
-        <rect x="204" y="46" width="44" height="35" rx="3" fill="#16A34A"/>
-        <rect x="216" y="42" width="20" height="4" rx="1" fill="#86EFAC"/>
-        <rect x="260" y="48" width="36" height="33" rx="3" fill="#7C3AED"/>
-        <rect x="270" y="44" width="16" height="4" rx="1" fill="#DDD6FE"/>
-        <!-- gleaming glass ballot marble dropping -->
-        <circle cx="110" cy="18" r="9.5" fill="#7DD3FC" stroke="#FFFFFF" stroke-width="1.8"/>
-        <circle cx="107" cy="14.5" r="3" fill="#FFFFFF" fill-opacity="0.92"/>
-        <line x1="110" y1="28" x2="110" y2="36" stroke="#E0F2FE" stroke-width="1.8" stroke-dasharray="2.5 2"/>
+        <!-- subtle Gambian national ribbon along horizon -->
+        <rect x="0" y="76" width="318" height="3" fill="#DC2626" fill-opacity="0.65"/>
+        <rect x="0" y="79" width="318" height="3" fill="#2563EB" fill-opacity="0.65"/>
+        <rect x="0" y="82" width="318" height="14" fill="#081712"/>
+        <!-- 5 shaded cylindrical ballot drums with rims, apertures & emblems -->
+        <g>
+          <rect x="26" y="47" width="44" height="35" rx="3" fill="#B91C1C"/>
+          <rect x="26" y="47" width="12" height="35" rx="2" fill="#EF4444" fill-opacity="0.45"/>
+          <ellipse cx="48" cy="47" rx="22" ry="4" fill="#FCA5A5"/>
+          <ellipse cx="48" cy="47" rx="6" ry="1.8" fill="#1F2937"/>
+          <circle cx="48" cy="64" r="6" fill="#FEF2F2" fill-opacity="0.22"/>
+        </g>
+        <g>
+          <rect x="84" y="41" width="50" height="41" rx="3" fill="#D97706" stroke="#FEF08A" stroke-width="1.2"/>
+          <rect x="84" y="41" width="14" height="41" rx="2" fill="#FBBF24" fill-opacity="0.5"/>
+          <ellipse cx="109" cy="41" rx="25" ry="4.5" fill="#FEF08A"/>
+          <ellipse cx="109" cy="41" rx="7" ry="2.2" fill="#1C1917"/>
+          <circle cx="109" cy="61" r="7.5" fill="#FFFBEB" fill-opacity="0.28"/>
+        </g>
+        <g>
+          <rect x="148" y="47" width="44" height="35" rx="3" fill="#1D4ED8"/>
+          <rect x="148" y="47" width="12" height="35" rx="2" fill="#3B82F6" fill-opacity="0.48"/>
+          <ellipse cx="170" cy="47" rx="22" ry="4" fill="#93C5FD"/>
+          <ellipse cx="170" cy="47" rx="6" ry="1.8" fill="#1F2937"/>
+          <circle cx="170" cy="64" r="6" fill="#EFF6FF" fill-opacity="0.22"/>
+        </g>
+        <g>
+          <rect x="204" y="47" width="44" height="35" rx="3" fill="#15803D"/>
+          <rect x="204" y="47" width="12" height="35" rx="2" fill="#22C55E" fill-opacity="0.45"/>
+          <ellipse cx="226" cy="47" rx="22" ry="4" fill="#86EFAC"/>
+          <ellipse cx="226" cy="47" rx="6" ry="1.8" fill="#1F2937"/>
+          <circle cx="226" cy="64" r="6" fill="#F0FDF4" fill-opacity="0.22"/>
+        </g>
+        <g>
+          <rect x="260" y="49" width="36" height="33" rx="3" fill="#6D28D9"/>
+          <rect x="260" y="49" width="10" height="33" rx="2" fill="#8B5CF6" fill-opacity="0.45"/>
+          <ellipse cx="278" cy="49" rx="18" ry="3.5" fill="#DDD6FE"/>
+          <ellipse cx="278" cy="49" rx="5" ry="1.5" fill="#1F2937"/>
+        </g>
+        <!-- gleaming glass ballot marble dropping into slot -->
+        <circle cx="109" cy="18" r="9.5" fill="url(#h5-marble)" stroke="#FFFFFF" stroke-width="1.3"/>
+        <line x1="109" y1="28.5" x2="109" y2="39" stroke="#E0F2FE" stroke-width="1.8" stroke-dasharray="2.5 2"/>
+        <!-- polls tag -->
+        <rect x="248" y="8" width="62" height="16" rx="2.5" fill="#052E16" fill-opacity="0.90" stroke="#4ADE80" stroke-width="0.9"/>
+        <text x="279" y="19" text-anchor="middle" fill="#86EFAC" font-family="Barlow Condensed, sans-serif" font-size="10" font-weight="800">DEC 5 POLLS</text>
       </svg>
     `,
   },
@@ -428,7 +473,7 @@ const WIRE_COLUMNS = [
       { num: 17, loc: 'KAMCHATKA', title: 'Shiveluch Red Alert', date: 'DEC 5', detail: 'Volcano blasts 10 km ash over North Pacific routes' },
       { num: 18, loc: 'INDIA', title: 'SpiceJet Halts Flights', date: 'DEC 5–10', detail: 'Airline grounds flights Dec 5–10 amid $114M debt' },
       { num: 19, loc: 'UN / IPCC', title: 'Climate Budget Cleared', date: 'DEC 5', detail: 'Virtual 65th plenary unlocks 2027 funds; AR7 deferred' },
-      { num: 20, loc: 'WASHINGTON', title: 'Waltz Named Press Sec.', date: 'DEC 5', detail: 'Trump taps UN Envoy Michael Waltz for White House Jan 1' },
+      { num: 20, loc: 'AI & TECH', title: 'Nvidia Chip Export Probe', date: 'DEC 5', detail: 'U.S. lawmakers scrutinize restricted AI chips in Shanghai' },
       { num: 21, loc: 'UN / FAO', title: 'World Soil Day Marked', date: 'DEC 5', detail: 'Global campaign targets soil compaction & food security' },
     ],
   },
@@ -448,7 +493,7 @@ const WIRE_PINS = [
   { lon: 34.5, lat: 31.5, color: '#FCA5A5', label: '', dx: 0, dy: 0, anchor: 'middle' },
   { lon: 11.1, lat: 35.5, color: '#FDE047', label: '', dx: 0, dy: 0, anchor: 'middle' },
   { lon: 29.5, lat: 62.5, color: '#93C5FD', label: '', dx: 0, dy: 0, anchor: 'middle' },
-  { lon: -77.0, lat: 38.9, color: '#93C5FD', label: '', dx: 0, dy: 0, anchor: 'middle' },
+  { lon: 121.5, lat: 31.2, color: '#38BDF8', label: '', dx: 0, dy: 0, anchor: 'middle' },
 ];
 
 function buildWorldMapSvg() {
@@ -532,6 +577,11 @@ function buildWorldMapSvg() {
       ${heroPins}
       <rect x="8" y="${MAP_H - 21}" width="328" height="15.5" rx="3" fill="#05111F" fill-opacity="0.88" stroke="#334155" stroke-width="0.8"/>
       <text x="16" y="${MAP_H - 10}" fill="#E2E8F0" font-family="Barlow Condensed, sans-serif" font-size="10.2" font-weight="700" letter-spacing="0.6">6 LEAD SCENES (#1–#6) · 15 DATED WIRE DISPATCHES (#7–#21) · 6 CONTINENTS</text>
+      <rect x="${MAP_W - 266}" y="${MAP_H - 21}" width="258" height="15.5" rx="3" fill="#05111F" fill-opacity="0.88" stroke="#334155" stroke-width="0.8"/>
+      <circle cx="${MAP_W - 256}" cy="${MAP_H - 13.2}" r="3" fill="#EF4444"/><text x="${MAP_W - 250}" y="${MAP_H - 10}" fill="#CBD5E1" font-family="Barlow Condensed, sans-serif" font-size="9.5" font-weight="700">CONFLICT</text>
+      <circle cx="${MAP_W - 203}" cy="${MAP_H - 13.2}" r="3" fill="#3B82F6"/><text x="${MAP_W - 197}" y="${MAP_H - 10}" fill="#CBD5E1" font-family="Barlow Condensed, sans-serif" font-size="9.5" font-weight="700">JUSTICE/VOTE</text>
+      <circle cx="${MAP_W - 131}" cy="${MAP_H - 13.2}" r="3" fill="#EA580C"/><text x="${MAP_W - 125}" y="${MAP_H - 10}" fill="#CBD5E1" font-family="Barlow Condensed, sans-serif" font-size="9.5" font-weight="700">DISASTER</text>
+      <circle cx="${MAP_W - 77}" cy="${MAP_H - 13.2}" r="3" fill="#F59E0B"/><text x="${MAP_W - 71}" y="${MAP_H - 10}" fill="#CBD5E1" font-family="Barlow Condensed, sans-serif" font-size="9.5" font-weight="700">CLIMATE/TECH</text>
     </svg>
   `;
 }
@@ -900,7 +950,7 @@ const html = `<!DOCTYPE html>
     font-size: 11px;
   }
   .wire-title {
-    font-size: 11.8px;
+    font-size: 12px;
     font-weight: 700;
     color: #0F172A;
     white-space: nowrap;
@@ -912,7 +962,7 @@ const html = `<!DOCTYPE html>
     font-family: 'Barlow Condensed', sans-serif;
     font-size: 9.8px;
     font-weight: 800;
-    color: #475569;
+    color: #334155;
     background: #EAE3D5;
     padding: 0.5px 4px;
     border-radius: 2px;
@@ -920,9 +970,9 @@ const html = `<!DOCTYPE html>
     font-variant-numeric: lining-nums;
   }
   .wire-detail {
-    font-size: 10.7px;
+    font-size: 10.9px;
     font-weight: 500;
-    color: #334155;
+    color: #1E293B;
     line-height: 1.22;
     padding-left: 19px;
     white-space: nowrap;
@@ -976,7 +1026,7 @@ const html = `<!DOCTYPE html>
           <span class="wire-pill">DATED WORLD WIRE · #7–#21</span>
           <span class="wire-subtitle">15 MORE VERIFIED STORIES FROM SATURDAY, 5 DECEMBER 2026</span>
         </div>
-        <div class="wire-beats">SECURITY · DIPLOMACY · CRISES · EARTH · CLIMATE · AVIATION · POLITICS</div>
+        <div class="wire-beats">SECURITY · DIPLOMACY · CRISES · EARTH · CLIMATE · AVIATION · TECH</div>
       </div>
       <div class="wire-grid">
         ${WIRE_COLUMNS.map(buildWireColumn).join('\n')}
