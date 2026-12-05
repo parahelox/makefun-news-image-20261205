@@ -23,642 +23,469 @@ function findChrome() {
   throw new Error('Could not find a local Chromium binary for rendering');
 }
 
-const PANELS = [
+const HERO_SVG = `
+<svg viewBox="0 0 568 156" width="568" height="156" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="h-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#051022"/>
+      <stop offset="56%" stop-color="#0D2646"/>
+      <stop offset="100%" stop-color="#17385C"/>
+    </linearGradient>
+    <linearGradient id="h-sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B3357"/>
+      <stop offset="55%" stop-color="#07213B"/>
+      <stop offset="100%" stop-color="#041323"/>
+    </linearGradient>
+    <linearGradient id="h-beam" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.65"/>
+      <stop offset="70%" stop-color="#38BDF8" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="h-flare" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FEF9C3" stop-opacity="0.96"/>
+      <stop offset="42%" stop-color="#F97316" stop-opacity="0.68"/>
+      <stop offset="100%" stop-color="#DC2626" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="h-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="568" height="156" fill="url(#h-sky)"/>
+  <!-- Subtle atmospheric radar sweep rings -->
+  <circle cx="284" cy="110" r="56" fill="none" stroke="#38BDF8" stroke-opacity="0.15" stroke-width="1"/>
+  <circle cx="284" cy="110" r="102" fill="none" stroke="#38BDF8" stroke-opacity="0.12" stroke-width="1" stroke-dasharray="4 4"/>
+  <circle cx="284" cy="110" r="154" fill="none" stroke="#38BDF8" stroke-opacity="0.09" stroke-width="1"/>
+  <circle cx="284" cy="110" r="212" fill="none" stroke="#38BDF8" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="2 5"/>
+  <!-- Stylized Strait of Hormuz mountain silhouettes -->
+  <path d="M0 106 L36 91 L78 97 L126 86 L174 100 L202 106 Z" fill="#102945"/>
+  <path d="M388 106 L426 93 L474 84 L524 92 L568 80 L568 106 Z" fill="#102945"/>
+  <!-- Distant escorted commercial oil tanker silhouette on horizon -->
+  <g transform="translate(422, 93)" fill="#0A1A2D">
+    <path d="M0 13 L8 7 L92 7 L100 13 Z"/>
+    <rect x="72" y="0" width="14" height="7"/>
+    <rect x="76" y="-4" width="4" height="4" fill="#DC2626"/>
+    <circle cx="79" cy="3" r="1.2" fill="#FDE047"/>
+  </g>
+  <!-- Persian Gulf water plane -->
+  <rect x="0" y="106" width="568" height="50" fill="url(#h-sea)"/>
+  <path d="M0 114 Q36 110 72 114 T144 114 T216 114 T288 114 T360 114 T432 114 T504 114 T568 114" fill="none" stroke="#38BDF8" stroke-opacity="0.25" stroke-width="1.3"/>
+  <path d="M0 129 Q42 125 84 129 T168 129 T252 129 T336 129 T420 129 T504 129 T568 129" fill="none" stroke="#38BDF8" stroke-opacity="0.16" stroke-width="1"/>
+  <!-- Downed F-16 smoke trajectory & surface impact glow -->
+  <path d="M48 44 Q102 58 152 99" fill="none" stroke="#FB923C" stroke-width="2.2" stroke-dasharray="5 3" stroke-opacity="0.82"/>
+  <path d="M54 48 Q100 62 146 96" fill="none" stroke="#94A3B8" stroke-width="5" stroke-opacity="0.15"/>
+  <circle cx="154" cy="102" r="24" fill="url(#h-flare)"/>
+  <!-- Searchlight cone from autonomous drone rescue boat -->
+  <polygon points="218,114 294,39 348,66 234,120" fill="url(#h-beam)"/>
+  <!-- Ejected F-16 pilot descending under red-and-white parachute canopy -->
+  <g transform="translate(286, 40)">
+    <circle cx="24" cy="24" r="32" fill="url(#h-glow)"/>
+    <path d="M0 18 A24 20 0 0 1 48 18 Z" fill="#F8FAFC"/>
+    <path d="M10 18 A24 20 0 0 1 24 0 A24 20 0 0 1 38 18 Z" fill="#DC2626"/>
+    <path d="M18 18 A24 20 0 0 1 24 0 A24 20 0 0 1 30 18 Z" fill="#F8FAFC"/>
+    <line x1="2" y1="18" x2="24" y2="44" stroke="#E2E8F0" stroke-width="1.1"/>
+    <line x1="14" y1="18" x2="24" y2="44" stroke="#E2E8F0" stroke-width="1.1"/>
+    <line x1="34" y1="18" x2="24" y2="44" stroke="#E2E8F0" stroke-width="1.1"/>
+    <line x1="46" y1="18" x2="24" y2="44" stroke="#E2E8F0" stroke-width="1.1"/>
+    <circle cx="24" cy="46" r="3.4" fill="#FEF08A"/>
+    <rect x="20.5" y="49.5" width="7" height="8" rx="2" fill="#F97316"/>
+  </g>
+  <!-- Sleek autonomous unmanned rescue boat (USV) slicing waves -->
+  <g transform="translate(150, 106)">
+    <path d="M0 14 L14 6 L66 6 L86 14 L74 20 L8 20 Z" fill="#F1F5F9"/>
+    <path d="M18 6 L32 0 L50 0 L58 6 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="0.8"/>
+    <line x1="41" y1="0" x2="41" y2="-11" stroke="#CBD5E1" stroke-width="1.6"/>
+    <circle cx="41" cy="-12" r="2.6" fill="#38BDF8"/>
+    <text x="41" y="15.5" text-anchor="middle" fill="#0F172A" font-family="Barlow Condensed, Inter, sans-serif" font-size="8.5" font-weight="800" letter-spacing="0.8">USV DRONE BOAT</text>
+    <path d="M-44 20 Q-20 15 10 20" fill="none" stroke="#E0F2FE" stroke-width="2.6" stroke-opacity="0.88"/>
+    <path d="M-30 24 Q-8 21 20 24" fill="none" stroke="#7DD3FC" stroke-width="1.6" stroke-opacity="0.6"/>
+  </g>
+  <!-- Top-left location badge -->
+  <rect x="12" y="10" width="136" height="22" rx="3" fill="#B91C1C"/>
+  <text x="80" y="25.5" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="13.5" font-weight="800" letter-spacing="1">STRAIT OF HORMUZ</text>
+  <!-- Top-right hero stat badge (generous inner margin) -->
+  <rect x="330" y="10" width="226" height="40" rx="3" fill="#071324" fill-opacity="0.94" stroke="#F59E0B" stroke-width="1.6"/>
+  <text x="443" y="28.5" text-anchor="middle" fill="#FEF08A" font-family="Barlow Condensed, Inter, sans-serif" font-size="18.2" font-weight="800" letter-spacing="0.7">F-16 DOWN · PILOT RESCUED</text>
+  <text x="443" y="42.5" text-anchor="middle" fill="#BAE6FD" font-family="Inter, sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.55">DRONE BOAT RECOVERY · CAUSE PROBED</text>
+  <!-- Bottom regional companion banner (fits cleanly with padding) -->
+  <rect x="274" y="129" width="282" height="19" rx="2.5" fill="#061424" fill-opacity="0.94" stroke="#38BDF8" stroke-opacity="0.6" stroke-width="1.1"/>
+  <text x="415" y="142" text-anchor="middle" fill="#E0F2FE" font-family="Barlow Condensed, Inter, sans-serif" font-size="10.8" font-weight="800" letter-spacing="0.6">ISRAEL: DEC 6 DEADLINE  ·  GAZA FLOODS &amp; 500-TROOP ISF</text>
+</svg>
+`;
+
+const COLEAD_US_SVG = `
+<svg viewBox="0 0 128 124" width="128" height="124" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="cu-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111C33"/>
+      <stop offset="100%" stop-color="#321422"/>
+    </linearGradient>
+    <linearGradient id="cu-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="124" fill="url(#cu-bg)"/>
+  <!-- Top crimson stat banner -->
+  <rect x="6" y="6" width="116" height="31" rx="3" fill="#170A12" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="64" y="21.5" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="15.5" font-weight="800" letter-spacing="0.6">FIRST IN 65 YRS</text>
+  <text x="64" y="33" text-anchor="middle" fill="#FCA5A5" font-family="Inter, sans-serif" font-size="7.6" font-weight="700" letter-spacing="0.6">FORT HOOD · 1 PM CST</text>
+  <!-- Supreme Court pediment & golden scales -->
+  <g transform="translate(10, 44)">
+    <polygon points="0,18 54,0 108,18" fill="#334155" stroke="#94A3B8" stroke-width="1.1"/>
+    <rect x="4" y="18" width="100" height="5" fill="#475569"/>
+    <rect x="12" y="23" width="8" height="34" fill="#CBD5E1" fill-opacity="0.78"/>
+    <rect x="33" y="23" width="8" height="34" fill="#CBD5E1" fill-opacity="0.78"/>
+    <rect x="67" y="23" width="8" height="34" fill="#CBD5E1" fill-opacity="0.78"/>
+    <rect x="88" y="23" width="8" height="34" fill="#CBD5E1" fill-opacity="0.78"/>
+    <rect x="0" y="57" width="108" height="5" fill="#64748B"/>
+    <circle cx="54" cy="40" r="18" fill="#0F172A" stroke="#F59E0B" stroke-width="1.4"/>
+    <line x1="54" y1="28" x2="54" y2="51" stroke="url(#cu-gold)" stroke-width="2"/>
+    <line x1="40" y1="34" x2="68" y2="34" stroke="url(#cu-gold)" stroke-width="1.8"/>
+    <path d="M40 34 L36 43 L44 43 Z" fill="none" stroke="#FBBF24" stroke-width="1.1"/>
+    <path d="M35 43 Q40 47 45 43 Z" fill="#F59E0B"/>
+    <path d="M68 34 L64 43 L72 43 Z" fill="none" stroke="#FBBF24" stroke-width="1.1"/>
+    <path d="M63 43 Q68 47 73 43 Z" fill="#F59E0B"/>
+  </g>
+  <rect x="6" y="106" width="116" height="13" rx="2" fill="#1E3A8A"/>
+  <text x="64" y="115.5" text-anchor="middle" fill="#EFF6FF" font-family="Barlow Condensed, Inter, sans-serif" font-size="9.5" font-weight="800" letter-spacing="0.7">SCOTUS DENIES STAY</text>
+</svg>
+`;
+
+const COLEAD_EU_SVG = `
+<svg viewBox="0 0 128 124" width="128" height="124" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="ce-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#09132B"/>
+      <stop offset="100%" stop-color="#231D3B"/>
+    </linearGradient>
+    <radialGradient id="ce-burst" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="40%" stop-color="#F97316" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#DC2626" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="124" fill="url(#ce-bg)"/>
+  <!-- Radar dome -->
+  <path d="M6 108 A60 60 0 0 1 122 108" fill="none" stroke="#60A5FA" stroke-opacity="0.25" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <!-- Incoming trajectories & intercept flash -->
+  <path d="M122 36 Q84 48 56 64" fill="none" stroke="#FB7185" stroke-width="1.8" stroke-dasharray="4 2.5"/>
+  <path d="M114 54 Q88 64 70 84" fill="none" stroke="#F87171" stroke-width="1.4" stroke-opacity="0.8"/>
+  <circle cx="56" cy="64" r="19" fill="url(#ce-burst)"/>
+  <polygon points="56,52 58.5,61 68,64 58.5,67 56,76 53.5,67 44,64 53.5,61" fill="#FEF9C3"/>
+  <!-- Kyiv skyline -->
+  <g fill="#0A101E">
+    <rect x="0" y="96" width="128" height="28"/>
+    <rect x="8" y="80" width="18" height="20"/>
+    <path d="M32 96 L32 80 Q41 69 50 80 L50 96 Z"/>
+    <line x1="41" y1="67" x2="41" y2="73" stroke="#FBBF24" stroke-width="1.3"/>
+    <rect x="56" y="76" width="22" height="22"/>
+    <rect x="84" y="84" width="18" height="14"/>
+    <rect x="106" y="79" width="16" height="19"/>
+  </g>
+  <circle cx="70" cy="84" r="9" fill="url(#ce-burst)"/>
+  <!-- Top Amber Stat Badge -->
+  <rect x="6" y="6" width="116" height="31" rx="3" fill="#0B1325" fill-opacity="0.94" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="64" y="21.5" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="14.8" font-weight="800" letter-spacing="0.6">2 KILLED · 12 HURT</text>
+  <text x="64" y="33" text-anchor="middle" fill="#FDE68A" font-family="Inter, sans-serif" font-size="7.6" font-weight="700" letter-spacing="0.5">KYIV OVERNIGHT</text>
+  <!-- Bottom diplomacy chip -->
+  <rect x="6" y="105" width="116" height="14" rx="2" fill="#0F172A" stroke="#60A5FA" stroke-width="1"/>
+  <text x="64" y="115" text-anchor="middle" fill="#DBEAFE" font-family="Barlow Condensed, Inter, sans-serif" font-size="9.5" font-weight="800" letter-spacing="0.7">E5 · EU · NATO · US</text>
+</svg>
+`;
+
+const CONTINENT_CARDS = [
   {
-    id: 'middle-east',
-    kicker: 'MIDDLE EAST · GULF & ISRAEL',
-    dot: '#DC2626',
-    headline: ['U.S. F-16 Down Near Hormuz;', 'Israel Coalition Deadline Looms'],
-    summary:
-      "A U.S. F-16 goes down near the Strait of Hormuz; the pilot ejects and is rescued by a drone boat as the cause is probed. Israel's Gadi Eisenkot faces a Dec 6 coalition deadline.",
-    svg: `
-      <svg viewBox="0 0 314 134" width="314" height="134" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="me-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#071529"/>
-            <stop offset="58%" stop-color="#112E52"/>
-            <stop offset="100%" stop-color="#0B223D"/>
-          </linearGradient>
-          <linearGradient id="me-sea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#0D3559"/>
-            <stop offset="100%" stop-color="#05172B"/>
-          </linearGradient>
-          <linearGradient id="me-beam" x1="0" y1="1" x2="1" y2="0">
-            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.62"/>
-            <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.02"/>
-          </linearGradient>
-          <radialGradient id="me-flare" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
-            <stop offset="48%" stop-color="#F97316" stop-opacity="0.58"/>
-            <stop offset="100%" stop-color="#F97316" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <rect width="314" height="134" fill="url(#me-sky)"/>
-        <!-- Subtle radar grid -->
-        <circle cx="157" cy="96" r="46" fill="none" stroke="#38BDF8" stroke-opacity="0.16" stroke-width="1"/>
-        <circle cx="157" cy="96" r="82" fill="none" stroke="#38BDF8" stroke-opacity="0.13" stroke-width="1" stroke-dasharray="3 4"/>
-        <circle cx="157" cy="96" r="118" fill="none" stroke="#38BDF8" stroke-opacity="0.09" stroke-width="1"/>
-        <!-- Distant Hormuz headlands -->
-        <path d="M0 94 L42 84 L80 91 L108 94 L0 94 Z" fill="#153254"/>
-        <path d="M214 94 L244 82 L284 88 L314 79 L314 94 Z" fill="#153254"/>
-        <!-- Water surface -->
-        <rect x="0" y="94" width="314" height="40" fill="url(#me-sea)"/>
-        <path d="M0 103 Q28 99 56 103 T112 103 T168 103 T224 103 T280 103 T314 103" fill="none" stroke="#38BDF8" stroke-opacity="0.26" stroke-width="1.2"/>
-        <path d="M0 116 Q32 112 64 116 T128 116 T192 116 T256 116 T314 116" fill="none" stroke="#38BDF8" stroke-opacity="0.18" stroke-width="1"/>
-        <!-- Downed jet distant trajectory & splash flare -->
-        <path d="M26 42 Q58 58 84 88" fill="none" stroke="#FB923C" stroke-width="1.8" stroke-dasharray="4 3" stroke-opacity="0.75"/>
-        <circle cx="86" cy="90" r="15" fill="url(#me-flare)"/>
-        <!-- Rescue searchlight beam from autonomous drone boat -->
-        <polygon points="104,104 166,44 200,62 114,108" fill="url(#me-beam)"/>
-        <!-- Parachute canopy & pilot -->
-        <g transform="translate(154, 44)">
-          <path d="M0 15 A20 17 0 0 1 40 15 Z" fill="#F8FAFC"/>
-          <path d="M9 15 A20 17 0 0 1 20 0 A20 17 0 0 1 31 15 Z" fill="#EF4444"/>
-          <line x1="2" y1="15" x2="20" y2="38" stroke="#E2E8F0" stroke-width="1"/>
-          <line x1="13" y1="15" x2="20" y2="38" stroke="#E2E8F0" stroke-width="1"/>
-          <line x1="27" y1="15" x2="20" y2="38" stroke="#E2E8F0" stroke-width="1"/>
-          <line x1="38" y1="15" x2="20" y2="38" stroke="#E2E8F0" stroke-width="1"/>
-          <circle cx="20" cy="40" r="3" fill="#FDE047"/>
-          <rect x="17" y="43" width="6" height="6.5" rx="1.5" fill="#F97316"/>
-        </g>
-        <!-- Unmanned drone rescue boat (USV) -->
-        <g transform="translate(60, 96)">
-          <path d="M0 12 L10 5 L46 5 L60 12 L51 17 L6 17 Z" fill="#F1F5F9"/>
-          <path d="M13 5 L23 0 L37 0 L42 5 Z" fill="#334155"/>
-          <line x1="30" y1="0" x2="30" y2="-8" stroke="#94A3B8" stroke-width="1.4"/>
-          <circle cx="30" cy="-9" r="2.2" fill="#38BDF8"/>
-          <path d="M-26 17 Q-10 13 8 17" fill="none" stroke="#E0F2FE" stroke-width="2.2" stroke-opacity="0.82"/>
-          <path d="M-16 20 Q-2 18 16 20" fill="none" stroke="#7DD3FC" stroke-width="1.4" stroke-opacity="0.55"/>
-        </g>
-        <!-- Badges -->
-        <rect x="10" y="9" width="114" height="20" rx="3" fill="#B91C1C"/>
-        <text x="67" y="23" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="11.8" font-weight="800" letter-spacing="0.8">STRAIT OF HORMUZ</text>
-        <rect x="184" y="9" width="120" height="23" rx="3" fill="#071324" fill-opacity="0.92" stroke="#F59E0B" stroke-width="1.5"/>
-        <text x="244" y="24.5" text-anchor="middle" fill="#FDE68A" font-family="Barlow Condensed, Inter, sans-serif" font-size="13" font-weight="800" letter-spacing="0.7">F-16 PILOT RESCUED</text>
-        <rect x="178" y="109" width="126" height="18" rx="2.5" fill="#071526" fill-opacity="0.92" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.1"/>
-        <text x="241" y="121.5" text-anchor="middle" fill="#BAE6FD" font-family="Barlow Condensed, Inter, sans-serif" font-size="10.8" font-weight="800" letter-spacing="0.6">ISRAEL MANDATE · DEC 6</text>
-      </svg>
-    `,
-  },
-  {
-    id: 'north-america',
-    kicker: 'NORTH AMERICA · JUSTICE & MILITARY',
-    dot: '#1D4ED8',
-    headline: ['Fort Hood Firing Squad', 'Cleared for Dec 5 Execution'],
-    summary:
-      'After the U.S. Supreme Court denies an ACLU stay, former Maj. Nidal Hasan is set for a firing squad at Fort Hood—the first U.S. military execution since 1961.',
-    svg: `
-      <svg viewBox="0 0 314 134" width="314" height="134" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="na-bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#111C33"/>
-            <stop offset="56%" stop-color="#20263D"/>
-            <stop offset="100%" stop-color="#321624"/>
-          </linearGradient>
-          <linearGradient id="na-gold" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#FEF08A"/>
-            <stop offset="100%" stop-color="#D97706"/>
-          </linearGradient>
-        </defs>
-        <rect width="314" height="134" fill="url(#na-bg)"/>
-        <!-- Subtle vertical divider -->
-        <line x1="164" y1="36" x2="164" y2="124" stroke="#F8FAFC" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="3 3"/>
-        <!-- Left: U.S. Supreme Court pediment & columns -->
-        <g transform="translate(18, 52)">
-          <polygon points="0,24 64,0 128,24" fill="#334155" stroke="#94A3B8" stroke-width="1.2"/>
-          <polygon points="14,22 64,5 114,22" fill="#1E293B"/>
-          <rect x="4" y="24" width="120" height="6" fill="#475569"/>
-          <rect x="13" y="30" width="9" height="40" fill="#CBD5E1" fill-opacity="0.78"/>
-          <rect x="35" y="30" width="9" height="40" fill="#CBD5E1" fill-opacity="0.78"/>
-          <rect x="59.5" y="30" width="9" height="40" fill="#CBD5E1" fill-opacity="0.78"/>
-          <rect x="84" y="30" width="9" height="40" fill="#CBD5E1" fill-opacity="0.78"/>
-          <rect x="106" y="30" width="9" height="40" fill="#CBD5E1" fill-opacity="0.78"/>
-          <rect x="0" y="70" width="128" height="5.5" fill="#64748B"/>
-          <rect x="-5" y="75.5" width="138" height="6" fill="#475569"/>
-          <!-- Dark crest behind Scales of Justice for crisp readability -->
-          <circle cx="64" cy="48" r="21" fill="#0F172A" fill-opacity="0.88" stroke="#F59E0B" stroke-width="1.3"/>
-          <line x1="64" y1="34" x2="64" y2="60" stroke="url(#na-gold)" stroke-width="2.2"/>
-          <line x1="48" y1="41" x2="80" y2="41" stroke="url(#na-gold)" stroke-width="2"/>
-          <circle cx="64" cy="33" r="2.6" fill="#FEF08A"/>
-          <path d="M48 41 L43 51 L53 51 Z" fill="none" stroke="#FBBF24" stroke-width="1.2"/>
-          <path d="M42 51 Q48 56 54 51 Z" fill="#F59E0B"/>
-          <path d="M80 41 L75 51 L85 51 Z" fill="none" stroke="#FBBF24" stroke-width="1.2"/>
-          <path d="M74 51 Q80 56 86 51 Z" fill="#F59E0B"/>
-        </g>
-        <!-- Right: Military star seal + precision time pill -->
-        <g transform="translate(240, 82)">
-          <circle cx="0" cy="0" r="26" fill="#1A0E16" stroke="#EF4444" stroke-width="1.8"/>
-          <circle cx="0" cy="0" r="21" fill="none" stroke="#FCA5A5" stroke-opacity="0.38" stroke-width="1" stroke-dasharray="2 3"/>
-          <polygon points="0,-16 4,-4.5 16,-4.5 6,2.5 9.5,14 0,7 -9.5,14 -6,2.5 -16,-4.5 -4,-4.5" fill="#F59E0B"/>
-        </g>
-        <rect x="192" y="111" width="96" height="16" rx="2.5" fill="#2A0E16" stroke="#F87171" stroke-width="1"/>
-        <text x="240" y="122.5" text-anchor="middle" fill="#FECACA" font-family="Barlow Condensed, Inter, sans-serif" font-size="10.8" font-weight="800" letter-spacing="0.8">SET: 1:00 PM CST</text>
-        <!-- Top Badges -->
-        <rect x="10" y="9" width="112" height="20" rx="3" fill="#1E40AF"/>
-        <text x="66" y="23" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="11.8" font-weight="800" letter-spacing="0.8">FORT HOOD, TEXAS</text>
-        <rect x="176" y="9" width="128" height="36" rx="3" fill="#140C14" fill-opacity="0.94" stroke="#EF4444" stroke-width="1.5"/>
-        <text x="240" y="27" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="17" font-weight="800" letter-spacing="0.6">FIRST IN 65 YRS</text>
-        <text x="240" y="40" text-anchor="middle" fill="#FCA5A5" font-family="Inter, sans-serif" font-size="8.6" font-weight="700" letter-spacing="0.7">SCOTUS DENIES STAY</text>
-      </svg>
-    `,
-  },
-  {
-    id: 'europe',
-    kicker: 'EUROPE · WAR & DIPLOMACY',
-    dot: '#C2410C',
-    headline: ['Kyiv Hit Overnight; Allies', 'Press Moscow on Peace Talks'],
-    summary:
-      "Overnight Russian ballistic strikes hit Kyiv's Dniprovskyi district, killing at least 2 and wounding 12. E5, EU, NATO and U.S. envoys urge Russia to set a date for peace talks.",
-    svg: `
-      <svg viewBox="0 0 314 134" width="314" height="134" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="eu-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#09132B"/>
-            <stop offset="65%" stop-color="#192A54"/>
-            <stop offset="100%" stop-color="#251F3A"/>
-          </linearGradient>
-          <radialGradient id="eu-burst" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#FEF08A"/>
-            <stop offset="38%" stop-color="#F97316" stop-opacity="0.88"/>
-            <stop offset="100%" stop-color="#DC2626" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <rect width="314" height="134" fill="url(#eu-sky)"/>
-        <!-- Air defense radar dome arcs -->
-        <path d="M24 128 A120 120 0 0 1 258 128" fill="none" stroke="#60A5FA" stroke-opacity="0.24" stroke-width="1.2" stroke-dasharray="4 4"/>
-        <path d="M58 128 A86 86 0 0 1 224 128" fill="none" stroke="#60A5FA" stroke-opacity="0.18" stroke-width="1"/>
-        <!-- Incoming missile arcs -->
-        <path d="M294 28 Q216 42 132 62" fill="none" stroke="#FB7185" stroke-width="2.1" stroke-dasharray="5 3"/>
-        <path d="M276 50 Q210 64 152 88" fill="none" stroke="#F87171" stroke-width="1.7" stroke-opacity="0.8"/>
-        <!-- Intercept burst -->
-        <circle cx="130" cy="63" r="23" fill="url(#eu-burst)"/>
-        <polygon points="130,48 133,59 145,63 133,67 130,78 127,67 115,63 127,59" fill="#FEF9C3"/>
-        <!-- Kyiv skyline silhouettes -->
-        <g fill="#0A101E">
-          <rect x="0" y="106" width="314" height="28"/>
-          <rect x="14" y="88" width="24" height="24"/>
-          <rect x="44" y="79" width="28" height="33"/>
-          <rect x="78" y="92" width="20" height="20"/>
-          <!-- Dome church silhouette -->
-          <path d="M110 106 L110 88 Q120 75 130 88 L130 106 Z"/>
-          <line x1="120" y1="73" x2="120" y2="80" stroke="#FBBF24" stroke-width="1.5"/>
-          <!-- Residential blocks in Dniprovskyi -->
-          <rect x="140" y="84" width="26" height="28"/>
-          <rect x="172" y="91" width="22" height="21"/>
-          <rect x="200" y="82" width="30" height="30"/>
-          <rect x="238" y="93" width="24" height="19"/>
-          <rect x="268" y="86" width="34" height="26"/>
-        </g>
-        <!-- Warm lit apartment windows -->
-        <g fill="#FDE68A" fill-opacity="0.7">
-          <rect x="49" y="85" width="4" height="4"/><rect x="57" y="85" width="4" height="4"/>
-          <rect x="49" y="94" width="4" height="4"/><rect x="63" y="94" width="4" height="4"/>
-          <rect x="146" y="90" width="4" height="4"/><rect x="155" y="96" width="4" height="4"/>
-          <rect x="206" y="88" width="4" height="4"/><rect x="216" y="88" width="4" height="4"/>
-        </g>
-        <!-- Impact glow at building -->
-        <circle cx="152" cy="88" r="11" fill="url(#eu-burst)"/>
-        <!-- Top Badges -->
-        <rect x="10" y="9" width="102" height="20" rx="3" fill="#B91C1C"/>
-        <text x="61" y="23" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="11.8" font-weight="800" letter-spacing="0.8">KYIV OVERNIGHT</text>
-        <rect x="172" y="9" width="132" height="35" rx="3" fill="#0B1325" fill-opacity="0.94" stroke="#F59E0B" stroke-width="1.5"/>
-        <text x="238" y="26.5" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="16" font-weight="800" letter-spacing="0.6">2 KILLED · 12 HURT</text>
-        <text x="238" y="39" text-anchor="middle" fill="#FDE68A" font-family="Inter, sans-serif" font-size="8.4" font-weight="700" letter-spacing="0.6">DNIPROVSKYI DISTRICT</text>
-        <!-- Diplomatic alignment chip -->
-        <rect x="166" y="108" width="138" height="18" rx="2.5" fill="#0F172A" fill-opacity="0.94" stroke="#60A5FA" stroke-width="1.2"/>
-        <text x="235" y="121" text-anchor="middle" fill="#DBEAFE" font-family="Barlow Condensed, Inter, sans-serif" font-size="11" font-weight="800" letter-spacing="0.8">E5 · EU · NATO · US CALL</text>
-      </svg>
-    `,
-  },
-  {
-    id: 'east-asia',
-    kicker: 'EAST ASIA · DISASTER',
+    kicker: 'ASIA · DISASTER & AVIATION',
     dot: '#EA580C',
-    headline: ['Fujian Expressway Tunnel', 'Truck Fire Kills 22 in China'],
+    headline: ['Fujian Tunnel Blaze', 'Kills 22 on Expressway'],
     summary:
-      "State media confirm 22 dead and 4 hospitalized after a truck catches fire inside Ningde's Jikeng Tunnel on China's Shenhai Expressway, trapping vehicles.",
+      "Chinese state media confirm 22 dead and 4 hospitalized after a semi-trailer catches fire inside Ningde's Jikeng Tunnel on the Shenhai Expressway.",
+    alsoLabel: 'INDIA & INDONESIA:',
+    alsoText: 'SpiceJet halts scheduled flights Dec 5–10 ($114M UK ruling); Papua unrest toll hits 62 dead.',
     svg: `
-      <svg viewBox="0 0 314 134" width="314" height="134" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 236 112" width="236" height="112" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="ea-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#141B22"/>
-            <stop offset="100%" stop-color="#29211B"/>
+          <linearGradient id="a-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#141B22"/><stop offset="100%" stop-color="#28201B"/>
           </linearGradient>
-          <radialGradient id="ea-fire" cx="50%" cy="72%" r="58%">
-            <stop offset="0%" stop-color="#FEF08A"/>
-            <stop offset="35%" stop-color="#FB923C"/>
-            <stop offset="72%" stop-color="#DC2626" stop-opacity="0.85"/>
-            <stop offset="100%" stop-color="#1C1917" stop-opacity="0"/>
+          <radialGradient id="a-fire" cx="50%" cy="72%" r="58%">
+            <stop offset="0%" stop-color="#FEF08A"/><stop offset="38%" stop-color="#FB923C"/>
+            <stop offset="76%" stop-color="#DC2626" stop-opacity="0.86"/><stop offset="100%" stop-color="#1C1917" stop-opacity="0"/>
           </radialGradient>
-          <linearGradient id="ea-road" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#292524"/>
-            <stop offset="100%" stop-color="#111317"/>
-          </linearGradient>
         </defs>
-        <rect width="314" height="134" fill="url(#ea-sky)"/>
-        <!-- Fujian mountain silhouette -->
-        <path d="M0 108 L0 50 L46 28 L104 42 L152 24 L208 42 L268 30 L314 50 L314 108 Z" fill="#1E2C28"/>
-        <path d="M0 108 L0 66 L64 46 L150 40 L244 52 L314 68 L314 108 Z" fill="#15211E"/>
-        <!-- Concrete tunnel facade (shifted slightly left for clean 22 DEAD badge separation) -->
-        <rect x="64" y="48" width="144" height="62" rx="4" fill="#3F3F46" stroke="#71717A" stroke-width="1.2"/>
-        <!-- Tunnel portal arch -->
-        <path d="M84 110 L84 82 A52 34 0 0 1 188 82 L188 110 Z" fill="#0C0A09"/>
-        <path d="M84 110 L84 82 A52 34 0 0 1 188 82 L188 110 Z" fill="url(#ea-fire)"/>
-        <!-- Silhouetted burning semi-trailer truck inside tunnel glow -->
-        <g fill="#1C0C08" fill-opacity="0.88">
-          <rect x="111" y="88" width="44" height="17" rx="1.5"/>
-          <path d="M155 92 L166 92 L169 98 L169 105 L155 105 Z"/>
-          <circle cx="119" cy="106" r="3.2"/>
-          <circle cx="147" cy="106" r="3.2"/>
-          <circle cx="163" cy="106" r="3.2"/>
+        <rect width="236" height="112" fill="url(#a-bg)"/>
+        <path d="M0 92 L0 44 L40 24 L94 36 L142 22 L194 36 L236 48 L236 92 Z" fill="#1D2B27"/>
+        <rect x="44" y="42" width="114" height="50" rx="3" fill="#3F3F46" stroke="#71717A" stroke-width="1.1"/>
+        <path d="M60 92 L60 69 A41 27 0 0 1 142 69 L142 92 Z" fill="#0C0A09"/>
+        <path d="M60 92 L60 69 A41 27 0 0 1 142 69 L142 92 Z" fill="url(#a-fire)"/>
+        <g fill="#1C0C08" fill-opacity="0.9">
+          <rect x="81" y="75" width="35" height="13" rx="1"/>
+          <path d="M116 78 L125 78 L127 83 L127 88 L116 88 Z"/>
+          <circle cx="88" cy="89" r="2.6"/><circle cx="109" cy="89" r="2.6"/><circle cx="122" cy="89" r="2.6"/>
         </g>
-        <!-- Smoke rising cleanly from portal arch sides -->
-        <g fill="#78716C" fill-opacity="0.38">
-          <circle cx="122" cy="74" r="10"/>
-          <circle cx="144" cy="70" r="12"/>
-          <circle cx="158" cy="76" r="9"/>
-        </g>
-        <!-- Express highway apron -->
-        <polygon points="84,110 188,110 246,134 26,134" fill="url(#ea-road)"/>
-        <line x1="136" y1="112" x2="136" y2="132" stroke="#FBBF24" stroke-width="2" stroke-dasharray="5 4"/>
-        <!-- Emergency responder flashing beacons -->
-        <circle cx="46" cy="118" r="11" fill="#EF4444" fill-opacity="0.36"/>
-        <circle cx="46" cy="118" r="3.8" fill="#EF4444"/>
-        <circle cx="242" cy="118" r="11" fill="#3B82F6" fill-opacity="0.38"/>
-        <circle cx="242" cy="118" r="3.8" fill="#60A5FA"/>
-        <!-- Tunnel nameplate cleanly on concrete lintel -->
-        <rect x="94" y="52" width="84" height="12" rx="2" fill="#18181B" stroke="#A1A1AA" stroke-width="0.8"/>
-        <text x="136" y="61" text-anchor="middle" fill="#F4F4F5" font-family="Barlow Condensed, Inter, sans-serif" font-size="8.8" font-weight="800" letter-spacing="0.8">JIKENG TUNNEL</text>
-        <!-- Top Badges -->
-        <rect x="10" y="9" width="102" height="20" rx="3" fill="#0F766E"/>
-        <text x="61" y="23" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="11.8" font-weight="800" letter-spacing="0.8">NINGDE, FUJIAN</text>
-        <rect x="202" y="9" width="102" height="40" rx="3" fill="#1A0B0B" fill-opacity="0.95" stroke="#EF4444" stroke-width="1.6"/>
-        <text x="253" y="31" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="22.5" font-weight="800" letter-spacing="0.6">22 DEAD</text>
-        <text x="253" y="44" text-anchor="middle" fill="#FCA5A5" font-family="Inter, sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.5">4 HOSPITALIZED</text>
+        <polygon points="60,92 142,92 192,112 10,112" fill="#15171B"/>
+        <line x1="101" y1="94" x2="101" y2="110" stroke="#FBBF24" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <circle cx="30" cy="99" r="9" fill="#EF4444" fill-opacity="0.36"/><circle cx="30" cy="99" r="3" fill="#EF4444"/>
+        <circle cx="196" cy="99" r="9" fill="#3B82F6" fill-opacity="0.38"/><circle cx="196" cy="99" r="3" fill="#60A5FA"/>
+        <rect x="66" y="45" width="70" height="10" rx="1.5" fill="#18181B"/>
+        <text x="101" y="53" text-anchor="middle" fill="#E4E4E7" font-family="Barlow Condensed, Inter, sans-serif" font-size="8" font-weight="800" letter-spacing="0.6">JIKENG TUNNEL</text>
+        <rect x="8" y="8" width="90" height="18" rx="2.5" fill="#0F766E"/>
+        <text x="53" y="20.5" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="11" font-weight="800" letter-spacing="0.7">NINGDE, FUJIAN</text>
+        <rect x="140" y="8" width="88" height="36" rx="3" fill="#1A0B0B" fill-opacity="0.95" stroke="#EF4444" stroke-width="1.5"/>
+        <text x="184" y="28" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="20.5" font-weight="800">22 DEAD</text>
+        <text x="184" y="40" text-anchor="middle" fill="#FCA5A5" font-family="Inter, sans-serif" font-size="7.6" font-weight="700">4 HOSPITALIZED</text>
       </svg>
     `,
   },
   {
-    id: 'africa',
-    kicker: 'AFRICA · ELECTIONS',
+    kicker: 'AFRICA · ELECTIONS & CRISIS',
     dot: '#15803D',
-    headline: ['Gambians Vote With Marbles', 'as Barrow Seeks Third Term'],
+    headline: ['The Gambia Votes With', 'Marbles on Dec 5'],
     summary:
-      'Polls open Dec 5 in The Gambia; incumbent Adama Barrow faces six rivals—including Ousainou Darboe and Talib Bensouda—monitored by ECOWAS and AU observers.',
+      'Polls open Dec 5 in The Gambia; incumbent Adama Barrow seeks a 3rd term against 6 rivals (Darboe, Bensouda) under ECOWAS and AU observation.',
+    alsoLabel: 'TUNISIA & SUDAN:',
+    alsoText: '23 migrants die off Mahdia; UN warns famine flashes red after UAE exits Sudan Quad.',
     svg: `
-      <svg viewBox="0 0 314 134" width="314" height="134" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 236 112" width="236" height="112" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="af-bg" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#07221B"/>
-            <stop offset="65%" stop-color="#10382E"/>
-            <stop offset="100%" stop-color="#1B2A1E"/>
+          <linearGradient id="f-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#07221B"/><stop offset="100%" stop-color="#143B30"/>
           </linearGradient>
-          <radialGradient id="af-marble" cx="35%" cy="30%" r="65%">
-            <stop offset="0%" stop-color="#FFFFFF"/>
-            <stop offset="45%" stop-color="#BAE6FD"/>
-            <stop offset="100%" stop-color="#0284C7"/>
+          <radialGradient id="f-marble" cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stop-color="#FFFFFF"/><stop offset="48%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#0284C7"/>
           </radialGradient>
         </defs>
-        <rect width="314" height="134" fill="url(#af-bg)"/>
-        <!-- Subtle Gambia river motif line -->
-        <path d="M0 112 Q62 104 118 112 T236 110 T314 114" fill="none" stroke="#34D399" stroke-opacity="0.18" stroke-width="6"/>
-        <!-- Ground line -->
-        <rect x="0" y="114" width="314" height="20" fill="#0B1E18"/>
-        <!-- Four iconic Gambian marble ballot drums -->
-        <g transform="translate(32, 68)">
-          <rect x="0" y="6" width="44" height="44" rx="3" fill="#B91C1C" stroke="#FCA5A5" stroke-width="1"/>
-          <ellipse cx="22" cy="6" rx="22" ry="5" fill="#DC2626" stroke="#FCA5A5" stroke-width="0.9"/>
-          <rect x="17" y="-2" width="10" height="8" rx="1" fill="#7F1D1D"/>
-          <rect x="8" y="19" width="28" height="14" rx="2" fill="#FEF2F2" fill-opacity="0.92"/>
+        <rect width="236" height="112" fill="url(#f-bg)"/>
+        <rect x="0" y="96" width="236" height="16" fill="#0B1E18"/>
+        <g transform="translate(18, 56)">
+          <rect x="0" y="5" width="38" height="37" rx="2.5" fill="#B91C1C" stroke="#FCA5A5" stroke-width="0.9"/>
+          <ellipse cx="19" cy="5" rx="19" ry="4.2" fill="#DC2626"/>
+          <rect x="15" y="-1" width="8" height="6" fill="#7F1D1D"/>
+          <rect x="7" y="16" width="24" height="11" rx="1.5" fill="#FEF2F2"/>
         </g>
-        <g transform="translate(94, 62)">
-          <rect x="0" y="6" width="48" height="50" rx="3" fill="#D97706" stroke="#FDE68A" stroke-width="1.3"/>
-          <ellipse cx="24" cy="6" rx="24" ry="5.5" fill="#F59E0B" stroke="#FEF08A" stroke-width="1"/>
-          <rect x="18" y="-3" width="12" height="9" rx="1.5" fill="#92400E" stroke="#FDE68A" stroke-width="0.8"/>
-          <rect x="9" y="21" width="30" height="15" rx="2" fill="#FFFBEB" fill-opacity="0.95"/>
-          <circle cx="24" cy="28.5" r="4" fill="#D97706"/>
+        <g transform="translate(68, 50)">
+          <rect x="0" y="5" width="42" height="43" rx="2.5" fill="#D97706" stroke="#FDE68A" stroke-width="1.2"/>
+          <ellipse cx="21" cy="5" rx="21" ry="4.6" fill="#F59E0B"/>
+          <rect x="16" y="-2" width="10" height="7" fill="#92400E" stroke="#FDE68A" stroke-width="0.7"/>
+          <rect x="8" y="18" width="26" height="12" rx="1.5" fill="#FFFBEB"/>
+          <circle cx="21" cy="24" r="3.4" fill="#D97706"/>
         </g>
-        <g transform="translate(160, 68)">
-          <rect x="0" y="6" width="44" height="44" rx="3" fill="#1D4ED8" stroke="#93C5FD" stroke-width="1"/>
-          <ellipse cx="22" cy="6" rx="22" ry="5" fill="#2563EB" stroke="#93C5FD" stroke-width="0.9"/>
-          <rect x="17" y="-2" width="10" height="8" rx="1" fill="#1E3A8A"/>
-          <rect x="8" y="19" width="28" height="14" rx="2" fill="#EFF6FF" fill-opacity="0.92"/>
+        <g transform="translate(122, 56)">
+          <rect x="0" y="5" width="38" height="37" rx="2.5" fill="#1D4ED8" stroke="#93C5FD" stroke-width="0.9"/>
+          <ellipse cx="19" cy="5" rx="19" ry="4.2" fill="#2563EB"/>
+          <rect x="15" y="-1" width="8" height="6" fill="#1E3A8A"/>
+          <rect x="7" y="16" width="24" height="11" rx="1.5" fill="#EFF6FF"/>
         </g>
-        <g transform="translate(222, 68)">
-          <rect x="0" y="6" width="44" height="44" rx="3" fill="#15803D" stroke="#86EFAC" stroke-width="1"/>
-          <ellipse cx="22" cy="6" rx="22" ry="5" fill="#16A34A" stroke="#86EFAC" stroke-width="0.9"/>
-          <rect x="17" y="-2" width="10" height="8" rx="1" fill="#14532D"/>
-          <rect x="8" y="19" width="28" height="14" rx="2" fill="#F0FDF4" fill-opacity="0.92"/>
+        <g transform="translate(172, 56)">
+          <rect x="0" y="5" width="38" height="37" rx="2.5" fill="#15803D" stroke="#86EFAC" stroke-width="0.9"/>
+          <ellipse cx="19" cy="5" rx="19" ry="4.2" fill="#16A34A"/>
+          <rect x="15" y="-1" width="8" height="6" fill="#14532D"/>
+          <rect x="7" y="16" width="24" height="11" rx="1.5" fill="#F0FDF4"/>
         </g>
-        <!-- Luminous glass marble dropping into center-left drum -->
-        <line x1="118" y1="33" x2="118" y2="52" stroke="#E0F2FE" stroke-width="1.6" stroke-dasharray="3 2"/>
-        <circle cx="118" cy="43" r="8.8" fill="url(#af-marble)" stroke="#FFFFFF" stroke-width="1.3"/>
-        <!-- Top Badges -->
-        <rect x="10" y="9" width="114" height="20" rx="3" fill="#15803D"/>
-        <text x="67" y="23" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="11.8" font-weight="800" letter-spacing="0.8">THE GAMBIA · DEC 5</text>
-        <rect x="178" y="9" width="126" height="36" rx="3" fill="#071C16" fill-opacity="0.94" stroke="#F59E0B" stroke-width="1.5"/>
-        <text x="241" y="27" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="17.5" font-weight="800" letter-spacing="0.7">7 CANDIDATES</text>
-        <text x="241" y="40" text-anchor="middle" fill="#A7F3D0" font-family="Inter, sans-serif" font-size="8.4" font-weight="700" letter-spacing="0.6">MARBLE VOTE · ECOWAS</text>
+        <line x1="89" y1="29" x2="89" y2="43" stroke="#E0F2FE" stroke-width="1.4" stroke-dasharray="2.5 2"/>
+        <circle cx="89" cy="36" r="7.5" fill="url(#f-marble)" stroke="#FFFFFF" stroke-width="1.1"/>
+        <rect x="8" y="8" width="96" height="18" rx="2.5" fill="#15803D"/>
+        <text x="56" y="20.5" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="11" font-weight="800" letter-spacing="0.7">THE GAMBIA · DEC 5</text>
+        <rect x="122" y="8" width="106" height="33" rx="3" fill="#071C16" fill-opacity="0.95" stroke="#F59E0B" stroke-width="1.4"/>
+        <text x="175" y="24" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="15.5" font-weight="800" letter-spacing="0.5">7 CANDIDATES</text>
+        <text x="175" y="36" text-anchor="middle" fill="#A7F3D0" font-family="Inter, sans-serif" font-size="7.4" font-weight="700">MARBLE VOTE · ECOWAS</text>
       </svg>
     `,
   },
   {
-    id: 'oceania',
-    kicker: 'OCEANIA · CLIMATE & AID',
+    kicker: 'OCEANIA & PACIFIC · WEATHER',
     dot: '#D97706',
-    headline: ['Australia Pledges FJD $4M', 'for Fiji; Sydney Tops 41°C'],
+    headline: ['Sydney Tops 41°C; Shiveluch', 'Blasts 10 km Ash Plume'],
     summary:
-      "In Suva on Dec 5, Australia pledges FJD $4M in water and farm aid for Fiji's El Niño drought emergency, while western Sydney tops 41°C under summer fire bans.",
+      "Western Sydney bakes past 41°C under fire bans as Australia pledges FJD $4M for Fiji's El Niño drought; Kamchatka's Shiveluch prompts a Red alert.",
+    alsoLabel: 'NEW ZEALAND:',
+    alsoText: 'Auckland & NZ Rugby study finds ex-elite players live longer but face higher dementia risk.',
     svg: `
-      <svg viewBox="0 0 314 134" width="314" height="134" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 236 112" width="236" height="112" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="oc-left" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#082F3B"/>
-            <stop offset="100%" stop-color="#0F5263"/>
+          <linearGradient id="o-left" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6B1D1A"/><stop offset="56%" stop-color="#C2410C"/><stop offset="100%" stop-color="#F59E0B"/>
           </linearGradient>
-          <linearGradient id="oc-right" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#6B1D1A"/>
-            <stop offset="52%" stop-color="#C2410C"/>
-            <stop offset="100%" stop-color="#F59E0B"/>
+          <linearGradient id="o-right" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#172036"/><stop offset="100%" stop-color="#38201B"/>
           </linearGradient>
-          <radialGradient id="oc-sun" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#FEF9C3"/>
-            <stop offset="68%" stop-color="#FDE047"/>
-            <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+          <radialGradient id="o-sun" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FEF9C3"/><stop offset="70%" stop-color="#FDE047"/><stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
           </radialGradient>
         </defs>
-        <!-- Left half: Fiji drought aid -->
-        <rect x="0" y="0" width="144" height="134" fill="url(#oc-left)"/>
-        <!-- Stylized Fiji islands clearly above bottom label -->
-        <path d="M22 92 Q40 79 62 84 Q72 91 64 100 Q44 104 22 92 Z" fill="#15803D" stroke="#86EFAC" stroke-width="1"/>
-        <path d="M80 78 Q98 68 118 74 Q115 84 96 86 Z" fill="#15803D" stroke="#86EFAC" stroke-width="0.9"/>
-        <!-- Water relief droplet -->
-        <path d="M72 40 C72 40 55 61 55 72 A17 17 0 0 0 89 72 C89 61 72 40 72 40 Z" fill="#38BDF8" fill-opacity="0.94" stroke="#E0F2FE" stroke-width="1.4"/>
-        <path d="M66 72 A6 6 0 0 0 72 78" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
-        <rect x="12" y="109" width="120" height="18" rx="2.5" fill="#05212A" fill-opacity="0.94" stroke="#38BDF8" stroke-width="1.1"/>
-        <text x="72" y="122" text-anchor="middle" fill="#E0F2FE" font-family="Barlow Condensed, Inter, sans-serif" font-size="12.2" font-weight="800" letter-spacing="0.7">FJD $4M WATER AID</text>
-        <!-- Right half: Sydney 41°C heatwave -->
-        <rect x="144" y="0" width="170" height="134" fill="url(#oc-right)"/>
-        <line x1="144" y1="0" x2="144" y2="134" stroke="#FFFBEB" stroke-opacity="0.38" stroke-width="1.4"/>
-        <!-- Blazing Australian summer sun -->
-        <circle cx="216" cy="76" r="36" fill="url(#oc-sun)"/>
-        <circle cx="216" cy="76" r="22" fill="#FEF08A"/>
-        <!-- Sydney Harbour Bridge & Opera House silhouettes -->
+        <!-- Left half: Sydney 41°C & Fiji -->
+        <rect x="0" y="0" width="118" height="112" fill="url(#o-left)"/>
+        <circle cx="58" cy="68" r="28" fill="url(#o-sun)"/>
+        <circle cx="58" cy="68" r="17" fill="#FEF08A"/>
         <g fill="#1F0D09">
-          <rect x="144" y="112" width="170" height="22"/>
-          <path d="M148 112 Q184 74 220 112" fill="none" stroke="#1F0D09" stroke-width="4.4"/>
-          <line x1="152" y1="103" x2="216" y2="103" stroke="#1F0D09" stroke-width="3.2"/>
-          <rect x="148" y="90" width="7" height="22"/>
-          <rect x="213" y="90" width="7" height="22"/>
-          <!-- Crisp Opera House sails with bright rim highlight -->
-          <path d="M228 112 Q240 83 255 112 Z" stroke="#FDE68A" stroke-opacity="0.55" stroke-width="1"/>
-          <path d="M246 112 Q262 74 281 112 Z" stroke="#FDE68A" stroke-opacity="0.65" stroke-width="1"/>
-          <path d="M273 112 Q287 86 304 112 Z" stroke="#FDE68A" stroke-opacity="0.55" stroke-width="1"/>
+          <rect x="0" y="94" width="118" height="18"/>
+          <path d="M4 94 Q32 64 60 94" fill="none" stroke="#1F0D09" stroke-width="3.6"/>
+          <line x1="8" y1="86" x2="56" y2="86" stroke="#1F0D09" stroke-width="2.6"/>
+          <path d="M66 94 Q76 70 88 94 Z" stroke="#FDE68A" stroke-opacity="0.55" stroke-width="0.9"/>
+          <path d="M82 94 Q95 64 111 94 Z" stroke="#FDE68A" stroke-opacity="0.65" stroke-width="0.9"/>
         </g>
-        <!-- Top Badges -->
-        <rect x="10" y="9" width="124" height="20" rx="3" fill="#0E7490"/>
-        <text x="72" y="23" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="11.4" font-weight="800" letter-spacing="0.7">FIJI EL NIÑO DROUGHT</text>
-        <rect x="216" y="9" width="88" height="40" rx="3" fill="#2A0A0A" fill-opacity="0.95" stroke="#FBBF24" stroke-width="1.5"/>
-        <text x="260" y="31" text-anchor="middle" fill="#FEF08A" font-family="Barlow Condensed, Inter, sans-serif" font-size="22.5" font-weight="800" letter-spacing="0.5">41°C+</text>
-        <text x="260" y="43" text-anchor="middle" fill="#FED7AA" font-family="Inter, sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.6">SYDNEY HEAT</text>
+        <rect x="6" y="8" width="90" height="34" rx="3" fill="#2A0A0A" fill-opacity="0.94" stroke="#FBBF24" stroke-width="1.4"/>
+        <text x="51" y="27" text-anchor="middle" fill="#FEF08A" font-family="Barlow Condensed, Inter, sans-serif" font-size="19.5" font-weight="800">41°C+</text>
+        <text x="51" y="38" text-anchor="middle" fill="#FED7AA" font-family="Inter, sans-serif" font-size="7.3" font-weight="700">SYDNEY · FIJI $4M</text>
+        <!-- Right half: Shiveluch 10 km volcano -->
+        <rect x="118" y="0" width="118" height="112" fill="url(#o-right)"/>
+        <line x1="118" y1="0" x2="118" y2="112" stroke="#FFFBEB" stroke-opacity="0.38" stroke-width="1.2"/>
+        <ellipse cx="176" cy="51" rx="36" ry="11" fill="#8C857E" stroke="#E7E5E4" stroke-opacity="0.4" stroke-width="0.9"/>
+        <polygon points="164,84 170,56 184,56 190,84" fill="#68615B"/>
+        <circle cx="177" cy="80" r="14" fill="#F97316" fill-opacity="0.78"/>
+        <polygon points="124,104 169,78 185,78 232,104" fill="#1C1917"/>
+        <polygon points="169,78 163,89 177,85 185,89 185,78" fill="#F1F5F9" fill-opacity="0.78"/>
+        <rect x="118" y="102" width="118" height="10" fill="#111319"/>
+        <rect x="128" y="8" width="100" height="34" rx="3" fill="#1C0909" fill-opacity="0.95" stroke="#EF4444" stroke-width="1.5"/>
+        <text x="178" y="26.5" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="17.5" font-weight="800">10 KM ASH</text>
+        <text x="178" y="38" text-anchor="middle" fill="#FCA5A5" font-family="Inter, sans-serif" font-size="7.4" font-weight="700">RED ALERT · RUSSIA</text>
       </svg>
     `,
   },
   {
-    id: 'south-asia',
-    kicker: 'SOUTH ASIA · AVIATION',
-    dot: '#BE123C',
-    headline: ['SpiceJet Grounds Scheduled', 'Flights Through Dec 10'],
-    summary:
-      'Indian budget airline SpiceJet halts all scheduled flights Dec 5–10 amid fuel dues, a shrunk fleet and a $114M UK court ruling, stranding travelers across hubs.',
-    svg: `
-      <svg viewBox="0 0 314 134" width="314" height="134" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="sa-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#101B2E"/>
-            <stop offset="68%" stop-color="#1F334F"/>
-            <stop offset="100%" stop-color="#28283B"/>
-          </linearGradient>
-        </defs>
-        <rect width="314" height="134" fill="url(#sa-sky)"/>
-        <!-- Airport control tower silhouette -->
-        <g fill="#0C1423" transform="translate(22, 44)">
-          <rect x="10" y="24" width="12" height="42"/>
-          <polygon points="4,14 28,14 24,24 8,24"/>
-          <rect x="6" y="16" width="20" height="4" fill="#38BDF8" fill-opacity="0.62"/>
-          <line x1="16" y1="0" x2="16" y2="14" stroke="#94A3B8" stroke-width="1.3"/>
-          <circle cx="16" cy="0" r="2.2" fill="#EF4444"/>
-        </g>
-        <!-- Runway tarmac -->
-        <rect x="0" y="106" width="314" height="28" fill="#0B111B"/>
-        <line x1="0" y1="106" x2="314" y2="106" stroke="#64748B" stroke-width="1.2"/>
-        <line x1="14" y1="120" x2="300" y2="120" stroke="#FBBF24" stroke-width="2" stroke-dasharray="14 10" stroke-opacity="0.72"/>
-        <!-- Grounded commercial jet side profile -->
-        <g transform="translate(66, 60)">
-          <path d="M18 22 L4 2 L24 2 L42 22 Z" fill="#DC2626"/>
-          <path d="M18 22 L148 22 Q168 22 178 30 Q180 34 172 36 L22 36 L14 28 Z" fill="#F1F5F9"/>
-          <rect x="24" y="31" width="144" height="3.5" fill="#DC2626"/>
-          <path d="M156 24 L167 24 L171 28 L156 28 Z" fill="#0F172A"/>
-          <g fill="#334155">
-            <rect x="44" y="25" width="4" height="3.5" rx="0.8"/>
-            <rect x="53" y="25" width="4" height="3.5" rx="0.8"/>
-            <rect x="62" y="25" width="4" height="3.5" rx="0.8"/>
-            <rect x="71" y="25" width="4" height="3.5" rx="0.8"/>
-            <rect x="80" y="25" width="4" height="3.5" rx="0.8"/>
-            <rect x="89" y="25" width="4" height="3.5" rx="0.8"/>
-            <rect x="98" y="25" width="4" height="3.5" rx="0.8"/>
-            <rect x="107" y="25" width="4" height="3.5" rx="0.8"/>
-            <rect x="116" y="25" width="4" height="3.5" rx="0.8"/>
-            <rect x="125" y="25" width="4" height="3.5" rx="0.8"/>
-            <rect x="134" y="25" width="4" height="3.5" rx="0.8"/>
-          </g>
-          <path d="M78 33 L118 33 L106 39 L70 39 Z" fill="#CBD5E1"/>
-          <rect x="84" y="36" width="22" height="7" rx="3" fill="#94A3B8"/>
-          <line x1="154" y1="36" x2="154" y2="45" stroke="#94A3B8" stroke-width="2"/>
-          <circle cx="154" cy="45" r="3" fill="#1E293B" stroke="#CBD5E1" stroke-width="1"/>
-          <line x1="96" y1="39" x2="96" y2="45" stroke="#94A3B8" stroke-width="2"/>
-          <circle cx="96" cy="45" r="3" fill="#1E293B" stroke="#CBD5E1" stroke-width="1"/>
-          <polygon points="146,47 151,43 151,47" fill="#EF4444"/>
-          <polygon points="162,47 157,43 157,47" fill="#EF4444"/>
-        </g>
-        <!-- Crisp runway barricade & "GROUNDED" indicator -->
-        <g transform="translate(254, 93)">
-          <rect x="0" y="0" width="38" height="8" rx="1.5" fill="#DC2626" stroke="#FEF08A" stroke-width="1"/>
-          <line x1="6" y1="0" x2="12" y2="8" stroke="#FEF08A" stroke-width="2.5"/>
-          <line x1="18" y1="0" x2="24" y2="8" stroke="#FEF08A" stroke-width="2.5"/>
-          <line x1="30" y1="0" x2="36" y2="8" stroke="#FEF08A" stroke-width="2.5"/>
-          <line x1="6" y1="8" x2="4" y2="15" stroke="#CBD5E1" stroke-width="1.6"/>
-          <line x1="32" y1="8" x2="34" y2="15" stroke="#CBD5E1" stroke-width="1.6"/>
-        </g>
-        <rect x="10" y="110" width="84" height="17" rx="2.5" fill="#7F1D1D" stroke="#FCA5A5" stroke-width="1"/>
-        <text x="52" y="122" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="11.2" font-weight="800" letter-spacing="1.1">GROUNDED</text>
-        <!-- Top Badges -->
-        <rect x="10" y="9" width="106" height="20" rx="3" fill="#C2410C"/>
-        <text x="63" y="23" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="11.8" font-weight="800" letter-spacing="0.8">INDIA · SPICEJET</text>
-        <rect x="184" y="9" width="120" height="40" rx="3" fill="#1B0A10" fill-opacity="0.95" stroke="#F43F5E" stroke-width="1.6"/>
-        <text x="244" y="30" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="20" font-weight="800" letter-spacing="0.8">DEC 5–10</text>
-        <text x="244" y="43" text-anchor="middle" fill="#FDA4AF" font-family="Inter, sans-serif" font-size="8.4" font-weight="700" letter-spacing="0.6">$114M UK RULING</text>
-      </svg>
-    `,
-  },
-  {
-    id: 'latin-america',
     kicker: 'LATIN AMERICA · POLITICS & TRADE',
     dot: '#0369A1',
-    headline: ['Leaflets Dropped Over Havana;', 'Brazil Warns on Mercosur'],
+    headline: ['Leaflets Over Havana;', 'Mercosur Rift Deepens'],
     summary:
-      "Cuba condemns an airspace breach after a plane drops pro-democracy leaflets on Havana; Brazil's Lula warns Mercosur is unraveling over bilateral trade pacts.",
+      "Cuba condemns an airspace breach and scrambles jets after a small plane drops pro-democracy flyers over Havana; Brazil's Lula warns Mercosur is unraveling.",
+    alsoLabel: 'SOUTH AMERICA:',
+    alsoText: 'Lula breaks with joint-trade rules over Argentina & Uruguay bilateral trade pacts.',
     svg: `
-      <svg viewBox="0 0 314 134" width="314" height="134" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 236 112" width="236" height="112" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="la-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#07243B"/>
-            <stop offset="65%" stop-color="#0D4769"/>
-            <stop offset="100%" stop-color="#08324E"/>
-          </linearGradient>
-          <linearGradient id="la-beam" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.45"/>
-            <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+          <linearGradient id="l-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#07243B"/><stop offset="100%" stop-color="#0D4769"/>
           </linearGradient>
         </defs>
-        <!-- Left 2/3: Havana airspace leaflet drop -->
-        <rect x="0" y="0" width="194" height="134" fill="url(#la-sky)"/>
-        <rect x="0" y="106" width="194" height="28" fill="#041F33"/>
-        <path d="M0 106 L194 106" stroke="#38BDF8" stroke-opacity="0.38" stroke-width="1.2"/>
-        <!-- Lighthouse glow beam -->
-        <polygon points="151,70 194,54 194,84 151,74" fill="url(#la-beam)"/>
+        <rect x="0" y="0" width="142" height="112" fill="url(#l-sky)"/>
+        <rect x="0" y="92" width="142" height="20" fill="#041F33"/>
         <g fill="#0A1726">
-          <rect x="16" y="88" width="24" height="18"/>
-          <rect x="44" y="81" width="18" height="25"/>
-          <rect x="66" y="92" width="28" height="14"/>
-          <polygon points="134,106 139,72 149,72 154,106"/>
-          <rect x="137" y="68" width="14" height="5" fill="#FDE047"/>
-          <path d="M138 68 Q144 61 150 68 Z"/>
+          <rect x="10" y="76" width="18" height="16"/>
+          <rect x="32" y="70" width="15" height="22"/>
+          <polygon points="100,92 104,63 112,63 116,92"/>
+          <rect x="102" y="59" width="12" height="4.5" fill="#FDE047"/>
         </g>
-        <!-- Small aircraft banking overhead (larger & crisper) -->
-        <g transform="translate(84, 41) scale(1.18) rotate(-8)">
-          <path d="M0 6 L26 2 L32 5 L26 8 L0 9 Z" fill="#FFFFFF"/>
-          <polygon points="10,4 18,-5 22,-5 18,4" fill="#CBD5E1"/>
-          <polygon points="12,8 20,16 24,16 18,8" fill="#E2E8F0"/>
-          <polygon points="0,6 -4,1 -1,1 4,6" fill="#38BDF8"/>
+        <g transform="translate(56, 36) rotate(-8)">
+          <path d="M0 5 L22 2 L27 4.5 L22 7 L0 7.5 Z" fill="#FFFFFF"/>
+          <polygon points="8,3 15,-4 19,-4 15,3" fill="#CBD5E1"/>
+          <polygon points="10,7 16,14 20,14 15,7" fill="#E2E8F0"/>
         </g>
-        <!-- Fluttering leaflets descending over Havana -->
-        <g fill="#FFFFFF" fill-opacity="0.94">
-          <rect x="58" y="60" width="7.5" height="4.8" transform="rotate(-18 58 60)"/>
-          <rect x="76" y="68" width="7.5" height="4.8" transform="rotate(14 76 68)"/>
-          <rect x="48" y="75" width="7.5" height="4.8" transform="rotate(22 48 75)"/>
-          <rect x="94" y="74" width="7.5" height="4.8" transform="rotate(-12 94 74)"/>
-          <rect x="68" y="82" width="7.5" height="4.8" transform="rotate(-24 68 82)"/>
-          <rect x="108" y="84" width="7" height="4.4" transform="rotate(16 108 84)"/>
-          <rect x="86" y="92" width="7" height="4.4" transform="rotate(-8 86 92)"/>
-          <rect x="120" y="64" width="7" height="4.4" transform="rotate(25 120 64)"/>
+        <g fill="#FFFFFF" fill-opacity="0.92">
+          <rect x="38" y="52" width="6.5" height="4" transform="rotate(-18 38 52)"/>
+          <rect x="54" y="59" width="6.5" height="4" transform="rotate(14 54 59)"/>
+          <rect x="70" y="64" width="6.5" height="4" transform="rotate(-12 70 64)"/>
+          <rect x="46" y="70" width="6.5" height="4" transform="rotate(-22 46 70)"/>
+          <rect x="82" y="74" width="6" height="3.8" transform="rotate(18 82 74)"/>
+          <rect x="64" y="79" width="6" height="3.8" transform="rotate(-8 64 79)"/>
         </g>
-        <!-- Right 1/3: Mercosur South America trade rift -->
-        <rect x="194" y="0" width="120" height="134" fill="#131E24"/>
-        <line x1="194" y1="0" x2="194" y2="134" stroke="#E2E8F0" stroke-opacity="0.3" stroke-width="1.3"/>
-        <g transform="translate(212, 46)">
-          <path d="M22 4 L58 10 L70 34 L50 52 L22 44 L14 22 Z" fill="#15803D" stroke="#86EFAC" stroke-width="1.1"/>
-          <text x="42" y="33" text-anchor="middle" fill="#DCFCE7" font-family="Barlow Condensed, Inter, sans-serif" font-size="11" font-weight="800">BR</text>
-          <path d="M18 50 L49 58 L35 81 L21 77 L14 60 Z" fill="#1D4ED8" stroke="#93C5FD" stroke-width="1.1"/>
-          <text x="31" y="67.5" text-anchor="middle" fill="#DBEAFE" font-family="Barlow Condensed, Inter, sans-serif" font-size="8.4" font-weight="800">AR·UY</text>
-          <polyline points="8,43 24,48 36,46 48,55 62,52 74,56" fill="none" stroke="#FBBF24" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="142" y="0" width="94" height="112" fill="#131E24"/>
+        <line x1="142" y1="0" x2="142" y2="112" stroke="#E2E8F0" stroke-opacity="0.3" stroke-width="1.2"/>
+        <g transform="translate(154, 42)">
+          <path d="M16 4 L46 9 L56 28 L40 42 L17 36 L10 18 Z" fill="#15803D" stroke="#86EFAC" stroke-width="1"/>
+          <text x="33" y="27" text-anchor="middle" fill="#DCFCE7" font-family="Barlow Condensed, Inter, sans-serif" font-size="10.5" font-weight="800">BR</text>
+          <path d="M13 42 L40 48 L28 66 L16 63 L11 49 Z" fill="#1D4ED8" stroke="#93C5FD" stroke-width="1"/>
+          <text x="24.5" y="56" text-anchor="middle" fill="#DBEAFE" font-family="Barlow Condensed, Inter, sans-serif" font-size="7.8" font-weight="800">AR·UY</text>
+          <polyline points="5,35 19,40 31,38 41,46 58,45" fill="none" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/>
         </g>
-        <!-- Top Badges -->
-        <rect x="10" y="9" width="112" height="20" rx="3" fill="#0369A1"/>
-        <text x="66" y="23" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="11.8" font-weight="800" letter-spacing="0.8">HAVANA AIRSPACE</text>
-        <rect x="202" y="9" width="102" height="33" rx="3" fill="#1C1917" fill-opacity="0.95" stroke="#F59E0B" stroke-width="1.5"/>
-        <text x="253" y="24.5" text-anchor="middle" fill="#FDE68A" font-family="Barlow Condensed, Inter, sans-serif" font-size="13.5" font-weight="800" letter-spacing="0.7">MERCOSUR RIFT</text>
-        <text x="253" y="36.5" text-anchor="middle" fill="#D6D3D1" font-family="Inter, sans-serif" font-size="8" font-weight="700" letter-spacing="0.5">BRAZIL WARNING</text>
-      </svg>
-    `,
-  },
-  {
-    id: 'earth-science',
-    kicker: 'EARTH & SCIENCE · PACIFIC & UN',
-    dot: '#9A3412',
-    headline: ['Shiveluch Blasts 10 km Plume;', 'UN Marks World Soil Day'],
-    summary:
-      "Russia's Shiveluch volcano erupts a 10 km ash column, prompting a Red aviation alert on North Pacific routes; the UN and FAO mark World Soil Day on Dec 5.",
-    svg: `
-      <svg viewBox="0 0 314 134" width="314" height="134" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="es-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#172036"/>
-            <stop offset="62%" stop-color="#2B2435"/>
-            <stop offset="100%" stop-color="#3B211A"/>
-          </linearGradient>
-          <radialGradient id="es-lava" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#FEF08A"/>
-            <stop offset="45%" stop-color="#FB923C"/>
-            <stop offset="100%" stop-color="#DC2626" stop-opacity="0"/>
-          </radialGradient>
-          <linearGradient id="es-ash" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#A8A29E"/>
-            <stop offset="55%" stop-color="#78716C"/>
-            <stop offset="100%" stop-color="#57534E"/>
-          </linearGradient>
-        </defs>
-        <rect width="314" height="134" fill="url(#es-sky)"/>
-        <!-- Altitude calibration grid -->
-        <line x1="16" y1="33" x2="298" y2="33" stroke="#FCA5A5" stroke-opacity="0.38" stroke-width="1.1" stroke-dasharray="3 3"/>
-        <line x1="16" y1="68" x2="298" y2="68" stroke="#CBD5E1" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="2 4"/>
-        <!-- High-contrast billowing 10 km ash column with warm rim lighting -->
-        <g>
-          <ellipse cx="136" cy="40" rx="56" ry="15" fill="url(#es-ash)" stroke="#D6D3D1" stroke-opacity="0.45" stroke-width="1"/>
-          <ellipse cx="118" cy="52" rx="28" ry="13" fill="#78716C" stroke="#D6D3D1" stroke-opacity="0.3" stroke-width="0.9"/>
-          <ellipse cx="148" cy="54" rx="24" ry="12" fill="#8C857E" stroke="#E7E5E4" stroke-opacity="0.3" stroke-width="0.9"/>
-          <polygon points="116,90 124,52 146,52 154,90" fill="#68615B"/>
-          <!-- Orange magma underglow on bottom of plume -->
-          <ellipse cx="135" cy="64" rx="22" ry="7" fill="#F97316" fill-opacity="0.32"/>
-        </g>
-        <!-- Volcanic crater glow -->
-        <circle cx="135" cy="86" r="20" fill="url(#es-lava)"/>
-        <!-- Shiveluch snow-streaked cone -->
-        <polygon points="56,114 124,84 146,84 216,114" fill="#1C1917"/>
-        <polygon points="124,84 114,98 124,95 130,104 135,92 146,97 146,84" fill="#F1F5F9" fill-opacity="0.8"/>
-        <path d="M126 84 L135 89 L144 84" fill="none" stroke="#FDE047" stroke-width="2.5"/>
-        <!-- Rerouted North Pacific jet path -->
-        <path d="M196 90 Q242 74 294 60" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-dasharray="4 3"/>
-        <polygon points="296,59 286,57 289,64" fill="#38BDF8"/>
-        <!-- Altitude vertical scale on left -->
-        <line x1="25" y1="33" x2="25" y2="108" stroke="#FECACA" stroke-width="1.5"/>
-        <line x1="20" y1="33" x2="30" y2="33" stroke="#FECACA" stroke-width="1.5"/>
-        <line x1="20" y1="108" x2="30" y2="108" stroke="#FECACA" stroke-width="1.5"/>
-        <text x="33" y="54" fill="#FEF2F2" font-family="Barlow Condensed, Inter, sans-serif" font-size="12" font-weight="800">10 KM</text>
-        <!-- Bottom UN World Soil Day ribbon -->
-        <rect x="0" y="114" width="314" height="20" fill="#143628"/>
-        <line x1="0" y1="114" x2="314" y2="114" stroke="#34D399" stroke-opacity="0.65" stroke-width="1.1"/>
-        <text x="157" y="128" text-anchor="middle" fill="#ECFDF5" font-family="Barlow Condensed, Inter, sans-serif" font-size="12" font-weight="800" letter-spacing="1.1">UN WORLD SOIL DAY · DEC 5 · FAO</text>
-        <!-- Top Badges -->
-        <rect x="10" y="9" width="114" height="20" rx="3" fill="#9A3412"/>
-        <text x="67" y="23" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="11.6" font-weight="800" letter-spacing="0.8">KAMCHATKA, RUSSIA</text>
-        <rect x="192" y="9" width="112" height="40" rx="3" fill="#1C0909" fill-opacity="0.95" stroke="#EF4444" stroke-width="1.6"/>
-        <text x="248" y="29" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="19" font-weight="800" letter-spacing="0.7">10 KM ASH</text>
-        <text x="248" y="42" text-anchor="middle" fill="#FCA5A5" font-family="Inter, sans-serif" font-size="8.4" font-weight="700" letter-spacing="0.6">RED AVIATION ALERT</text>
+        <rect x="8" y="8" width="94" height="18" rx="2.5" fill="#0369A1"/>
+        <text x="55" y="20.5" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, Inter, sans-serif" font-size="10.8" font-weight="800" letter-spacing="0.7">HAVANA AIRSPACE</text>
+        <rect x="148" y="8" width="82" height="29" rx="2.5" fill="#1C1917" fill-opacity="0.95" stroke="#F59E0B" stroke-width="1.3"/>
+        <text x="189" y="21.5" text-anchor="middle" fill="#FDE68A" font-family="Barlow Condensed, Inter, sans-serif" font-size="12" font-weight="800" letter-spacing="0.5">MERCOSUR RIFT</text>
+        <text x="189" y="32.5" text-anchor="middle" fill="#D6D3D1" font-family="Inter, sans-serif" font-size="7.2" font-weight="700">LULA WARNING</text>
       </svg>
     `,
   },
 ];
 
+const BRIEFINGS = [
+  {
+    tag: 'ECONOMY & CENTRAL BANKS',
+    stat: 'FTSE HIGH · RBI 6.0%',
+    accent: '#0F766E',
+    barBg: '#0B2B2C',
+    headline: 'Markets Weigh U.S. Jobs Dip & RBI Hike',
+    body: 'Entering the weekend off a record FTSE 100 intraday high, global markets digest a 6,000 U.S. Nov payroll dip (4.0% jobless) and India’s surprise 50 bps RBI rate hike to 6.0%.',
+    icon: `<svg viewBox="0 0 28 24" width="24" height="20"><polyline points="2,19 8,14 14,16 21,6 26,8" fill="none" stroke="#34D399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="6" r="2.4" fill="#FEF08A"/></svg>`,
+  },
+  {
+    tag: 'TECH & AI CONTROLS',
+    stat: 'NVIDIA GB300 · BIS',
+    accent: '#7C3AED',
+    barBg: '#1D1433',
+    headline: 'AI Chip Smuggling Probe & Asia Rules',
+    body: 'U.S. lawmakers grill Nvidia CEO Jensen Huang as Shanghai loan records reveal restricted GB300 racks as collateral; new U.S. BIS rules tighten Asian AI data-center oversight.',
+    icon: `<svg viewBox="0 0 28 24" width="24" height="20"><rect x="6" y="4" width="16" height="16" rx="2.5" fill="none" stroke="#C4B5FD" stroke-width="2"/><rect x="10.5" y="8.5" width="7" height="7" rx="1" fill="#A78BFA"/><line x1="2" y1="9" x2="6" y2="9" stroke="#C4B5FD" stroke-width="1.8"/><line x1="2" y1="15" x2="6" y2="15" stroke="#C4B5FD" stroke-width="1.8"/><line x1="22" y1="9" x2="26" y2="9" stroke="#C4B5FD" stroke-width="1.8"/><line x1="22" y1="15" x2="26" y2="15" stroke="#C4B5FD" stroke-width="1.8"/></svg>`,
+  },
+  {
+    tag: 'SECURITY & NUCLEAR',
+    stat: 'SAROV: 5 DEAD · OSCE',
+    accent: '#B91C1C',
+    barBg: '#2B1014',
+    headline: 'Russian Nuclear Site Blast; OSCE Crisis',
+    body: 'An accidental powder charge detonation at Russia’s Sarov nuclear research center kills 5 with no public radiation threat; the 57-nation OSCE closes without a 2027 chair.',
+    icon: `<svg viewBox="0 0 28 24" width="24" height="20"><polygon points="14,2 26,21 2,21" fill="none" stroke="#FCA5A5" stroke-width="2" stroke-linejoin="round"/><line x1="14" y1="9" x2="14" y2="15" stroke="#FEF08A" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="18.2" r="1.4" fill="#FEF08A"/></svg>`,
+  },
+  {
+    tag: 'LAW & ROBOTICS · EAST ASIA',
+    stat: 'YOON: 23 YRS · 0.081s',
+    accent: '#1D4ED8',
+    barBg: '#10203D',
+    headline: 'Yoon Term Cut to 23 Yrs; Robot Record',
+    body: 'Seoul High Court trims ex-president Yoon Suk Yeol’s martial-law treason term from 30 to 23 years; Japan’s Mitsubishi Electric sets a 0.081s puzzle-cube robot world record.',
+    icon: `<svg viewBox="0 0 28 24" width="24" height="20"><rect x="4" y="4" width="8" height="8" rx="1.2" fill="#60A5FA"/><rect x="14" y="4" width="8" height="8" rx="1.2" fill="#FBBF24"/><rect x="4" y="14" width="8" height="8" rx="1.2" fill="#34D399"/><rect x="14" y="14" width="8" height="8" rx="1.2" fill="#F87171"/></svg>`,
+  },
+  {
+    tag: 'UNITED NATIONS & CLIMATE',
+    stat: 'SOIL DAY · IPCC',
+    accent: '#15803D',
+    barBg: '#0E291D',
+    headline: 'UN Marks Soil Day; IPCC Budget Cleared',
+    body: 'On Dec 5, UN & FAO mark World Soil Day targeting soil compaction; an emergency IPCC session clears its 2027 budget as its AR7 timeline stays deadlocked.',
+    icon: `<svg viewBox="0 0 28 24" width="24" height="20"><circle cx="14" cy="12" r="9" fill="none" stroke="#6EE7B7" stroke-width="2"/><path d="M5 12 H23 M14 3 C18 7 18 17 14 21 M14 3 C10 7 10 17 14 21" fill="none" stroke="#6EE7B7" stroke-width="1.3"/></svg>`,
+  },
+  {
+    tag: 'WORLD SPORT · DEC 5',
+    stat: 'F1 ABU DHABI · PARIS',
+    accent: '#C2410C',
+    barBg: '#2C180E',
+    headline: 'F1 Finale Qualifying & Breaking Worlds',
+    body: 'Formula 1 holds Abu Dhabi GP qualifying Dec 5 at Yas Marina as Russell, Hamilton and Norris battle for P3 behind champ Kimi Antonelli; Paris hosts WDSF Breaking Worlds.',
+    icon: `<svg viewBox="0 0 28 24" width="24" height="20"><rect x="4" y="4" width="20" height="14" rx="1.5" fill="none" stroke="#FDBA74" stroke-width="1.8"/><rect x="5" y="5" width="4.5" height="4" fill="#FDBA74"/><rect x="14" y="5" width="4.5" height="4" fill="#FDBA74"/><rect x="9.5" y="9" width="4.5" height="4" fill="#FDBA74"/><rect x="18.5" y="9" width="4.5" height="4" fill="#FDBA74"/><rect x="5" y="13" width="4.5" height="4" fill="#FDBA74"/><rect x="14" y="13" width="4.5" height="4" fill="#FDBA74"/></svg>`,
+  },
+];
+
 function buildHtml() {
-  const cardsHtml = PANELS.map((panel, idx) => {
-    const col = idx % 3;
-    const row = Math.floor(idx / 3);
-    const classes = ['card'];
-    if (col < 2) classes.push('border-right');
-    if (row < 2) classes.push('border-bottom');
-    return `
-      <article class="${classes.join(' ')}">
-        <div class="art-frame">${panel.svg.trim()}</div>
-        <div class="kicker">
-          <span class="dot" style="background:${panel.dot}"></span>
-          <span>${panel.kicker}</span>
+  const continentsHtml = CONTINENT_CARDS.map((card, i) => `
+    <article class="cont-card ${i < 3 ? 'cont-border-right' : ''}">
+      <div class="cont-art">${card.svg.trim()}</div>
+      <div class="kicker">
+        <span class="dot" style="background:${card.dot}"></span>
+        <span>${card.kicker}</span>
+      </div>
+      <h3 class="cont-headline">${card.headline[0]}<br/>${card.headline[1]}</h3>
+      <p class="cont-summary">${card.summary}</p>
+      <div class="also-box">
+        <span class="also-label">${card.alsoLabel}</span> ${card.alsoText}
+      </div>
+    </article>
+  `).join('\n');
+
+  const briefingsHtml = BRIEFINGS.map((b) => `
+    <article class="brief-card">
+      <div class="brief-head" style="background:${b.barBg}; border-left: 4px solid ${b.accent};">
+        <div class="brief-icon">${b.icon}</div>
+        <div class="brief-meta">
+          <div class="brief-tag">${b.tag}</div>
+          <div class="brief-stat">${b.stat}</div>
         </div>
-        <h2 class="headline">${panel.headline[0]}<br/>${panel.headline[1]}</h2>
-        <p class="summary">${panel.summary}</p>
-      </article>
-    `;
-  }).join('\n');
+      </div>
+      <div class="brief-body-wrap">
+        <h4 class="brief-headline">${b.headline}</h4>
+        <p class="brief-body">${b.body}</p>
+      </div>
+    </article>
+  `).join('\n');
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -683,39 +510,38 @@ function buildHtml() {
     .sheet {
       width: 1024px;
       height: 1024px;
-      padding: 13px 18px 11px 18px;
+      padding: 11px 16px 9px 16px;
       display: flex;
       flex-direction: column;
-      background: linear-gradient(180deg, #F8F4EA 0%, #F4EFE2 100%);
+      background: linear-gradient(180deg, #F8F4EA 0%, #F3EDE0 100%);
     }
-    .masthead {
-      flex: 0 0 auto;
-    }
+    /* MASTHEAD */
+    .masthead { flex: 0 0 auto; }
     .top-rule {
-      border-top: 2.5px solid #111827;
-      border-bottom: 1px solid #111827;
-      height: 5px;
-      margin-bottom: 5px;
+      border-top: 2.5px solid #0F172A;
+      border-bottom: 1px solid #0F172A;
+      height: 4.5px;
+      margin-bottom: 4px;
     }
     .title-bar {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      padding: 0 2px 5px 2px;
+      padding: 0 2px 4px 2px;
     }
     .side-stamp {
       font-family: 'Barlow Condensed', 'Inter', sans-serif;
       font-size: 11.5px;
       font-weight: 800;
-      letter-spacing: 1.4px;
-      color: #374151;
+      letter-spacing: 1.3px;
+      color: #334155;
       text-transform: uppercase;
-      width: 175px;
+      width: 190px;
     }
     .side-stamp.right { text-align: right; }
     h1.brand {
       font-family: 'Playfair Display', 'DejaVu Serif', Georgia, serif;
-      font-size: 39px;
+      font-size: 37px;
       font-weight: 900;
       font-variant-numeric: lining-nums;
       line-height: 1;
@@ -726,74 +552,37 @@ function buildHtml() {
     .date-ribbon {
       background: #0F172A;
       color: #FFFDF7;
-      height: 31px;
+      height: 28px;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 14px;
       font-family: 'Barlow Condensed', 'Inter', sans-serif;
-      font-size: 21px;
+      font-size: 20.5px;
       font-weight: 800;
       letter-spacing: 2.8px;
       text-transform: uppercase;
     }
-    .diamond {
-      color: #EF4444;
-      font-size: 12px;
-      line-height: 1;
-    }
+    .diamond { color: #EF4444; font-size: 11px; line-height: 1; }
     .region-deck {
       text-align: center;
-      font-family: 'Inter', sans-serif;
-      font-size: 9.6px;
+      font-size: 9.2px;
       font-weight: 700;
-      letter-spacing: 1.25px;
+      letter-spacing: 1.2px;
       color: #334155;
-      padding: 5px 0 4px 0;
+      padding: 4px 0 3px 0;
       border-bottom: 1.5px solid #1E293B;
       text-transform: uppercase;
     }
-    .grid {
-      flex: 1 1 auto;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-      margin-top: 6px;
-    }
-    .card {
-      padding: 4px 8px 6px 8px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .card:nth-child(3n+1) { padding-left: 0; }
-    .card:nth-child(3n) { padding-right: 0; }
-    .card.border-right { border-right: 1px solid #D5CCB8; }
-    .card.border-bottom { border-bottom: 1px solid #D5CCB8; }
-    .card:nth-child(n+4) { padding-top: 7px; }
-    .art-frame {
-      width: 100%;
-      height: 134px;
-      border-radius: 4px;
-      overflow: hidden;
-      border: 1px solid rgba(15, 23, 42, 0.22);
-      background: #0F172A;
-      flex: 0 0 134px;
-    }
-    .art-frame svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+
+    /* SHARED EDITORIAL TOKENS */
     .kicker {
       display: flex;
       align-items: center;
       gap: 5px;
-      margin-top: 6px;
-      font-family: 'Inter', sans-serif;
-      font-size: 9.2px;
+      font-size: 8.8px;
       font-weight: 800;
-      letter-spacing: 0.75px;
+      letter-spacing: 0.7px;
       color: #475569;
       text-transform: uppercase;
       line-height: 1.1;
@@ -804,34 +593,266 @@ function buildHtml() {
       border-radius: 50%;
       flex: 0 0 6px;
     }
-    .headline {
+
+    /* HERO LEAD BAND */
+    .hero-band {
+      flex: 0 0 274px;
+      display: grid;
+      grid-template-columns: 580px 1fr;
+      gap: 12px;
+      padding: 6px 0 6px 0;
+      border-bottom: 1.5px solid #1E293B;
+    }
+    .hero-main {
+      padding-right: 12px;
+      border-right: 1px solid #D3C9B4;
+      display: flex;
+      flex-direction: column;
+    }
+    .hero-art {
+      width: 568px;
+      height: 156px;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      background: #071324;
+      flex: 0 0 156px;
+    }
+    .hero-art svg { width: 100%; height: 100%; display: block; }
+    .hero-main .kicker { margin-top: 6px; }
+    .hero-headline {
+      margin-top: 2px;
+      font-family: 'Playfair Display', 'DejaVu Serif', Georgia, serif;
+      font-size: 20.5px;
+      font-weight: 900;
+      font-variant-numeric: lining-nums;
+      line-height: 1.13;
+      color: #0F172A;
+      letter-spacing: -0.2px;
+    }
+    .hero-deck {
+      margin-top: 4px;
+      font-size: 11.2px;
+      font-weight: 500;
+      line-height: 1.32;
+      color: #242E3D;
+    }
+
+    .co-leads {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .co-lead {
+      display: grid;
+      grid-template-columns: 128px 1fr;
+      gap: 9px;
+      align-items: start;
+      flex: 1 1 0;
+    }
+    .co-lead.top {
+      padding-bottom: 7px;
+      border-bottom: 1px solid #D3C9B4;
+    }
+    .co-art {
+      width: 128px;
+      height: 124px;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.22);
+      background: #0F172A;
+    }
+    .co-art svg { width: 100%; height: 100%; display: block; }
+    .co-headline {
       margin-top: 3px;
       font-family: 'Playfair Display', 'DejaVu Serif', Georgia, serif;
-      font-size: 17.4px;
+      font-size: 15.8px;
       font-weight: 800;
       font-variant-numeric: lining-nums;
       line-height: 1.15;
       color: #0F172A;
-      letter-spacing: -0.15px;
     }
-    .summary {
-      margin-top: 5px;
-      font-family: 'Inter', 'DejaVu Sans', sans-serif;
-      font-size: 11.7px;
+    .co-summary {
+      margin-top: 4px;
+      font-size: 10.9px;
       font-weight: 500;
-      line-height: 1.34;
+      line-height: 1.31;
       color: #242E3D;
     }
+
+    /* CONTINENTAL 4-COLUMN ILLUSTRATED ROW */
+    .continents-band {
+      flex: 0 0 288px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 0 6px 0;
+      border-bottom: 1.5px solid #1E293B;
+    }
+    .cont-card {
+      padding: 0 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .cont-card:first-child { padding-left: 0; }
+    .cont-card:last-child { padding-right: 0; }
+    .cont-border-right { border-right: 1px solid #D3C9B4; }
+    .cont-art {
+      width: 100%;
+      height: 112px;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.22);
+      background: #0F172A;
+      flex: 0 0 112px;
+    }
+    .cont-art svg { width: 100%; height: 100%; display: block; }
+    .cont-card .kicker { margin-top: 6px; }
+    .cont-headline {
+      margin-top: 3px;
+      font-family: 'Playfair Display', 'DejaVu Serif', Georgia, serif;
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: lining-nums;
+      line-height: 1.15;
+      color: #0F172A;
+    }
+    .cont-summary {
+      margin-top: 4px;
+      font-size: 10.7px;
+      font-weight: 500;
+      line-height: 1.31;
+      color: #242E3D;
+    }
+    .also-box {
+      margin-top: auto;
+      padding-top: 5px;
+      border-top: 1px dotted #C6BAA1;
+      font-size: 10.2px;
+      font-weight: 500;
+      line-height: 1.28;
+      color: #334155;
+    }
+    .also-label {
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: 0.2px;
+    }
+
+    /* GLOBAL BRIEFINGS 2x3 MODULE BAND */
+    .briefings-section {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      padding-top: 6px;
+    }
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+    .section-title {
+      font-family: 'Barlow Condensed', 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: #0F172A;
+      text-transform: uppercase;
+    }
+    .section-sub {
+      font-family: 'Inter', sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      color: #475569;
+      text-transform: uppercase;
+    }
+    .briefings-grid {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 7px 9px;
+    }
+    .brief-card {
+      background: #EFE9DA;
+      border: 1px solid #D3C9B4;
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .brief-head {
+      height: 33px;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex: 0 0 33px;
+    }
+    .brief-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 24px;
+    }
+    .brief-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+    .brief-tag {
+      font-size: 7.7px;
+      font-weight: 700;
+      letter-spacing: 0.75px;
+      color: #CBD5E1;
+      text-transform: uppercase;
+      line-height: 1.05;
+    }
+    .brief-stat {
+      font-family: 'Barlow Condensed', 'Inter', sans-serif;
+      font-size: 13.8px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      color: #FFFFFF;
+      line-height: 1.1;
+    }
+    .brief-body-wrap {
+      padding: 5px 8px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .brief-headline {
+      font-family: 'Playfair Display', 'DejaVu Serif', Georgia, serif;
+      font-size: 13.3px;
+      font-weight: 800;
+      font-variant-numeric: lining-nums;
+      line-height: 1.14;
+      color: #0F172A;
+    }
+    .brief-body {
+      margin-top: 3px;
+      font-size: 10.3px;
+      font-weight: 500;
+      line-height: 1.29;
+      color: #242E3D;
+    }
+
+    /* FOOTER */
     .footer {
       flex: 0 0 auto;
-      margin-top: 5px;
-      padding-top: 5px;
+      margin-top: 6px;
+      padding-top: 4px;
       border-top: 1.5px solid #1E293B;
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-family: 'Barlow Condensed', 'Inter', sans-serif;
-      font-size: 10.6px;
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.9px;
       color: #334155;
@@ -846,7 +867,7 @@ function buildHtml() {
       <div class="title-bar">
         <div class="side-stamp">All 6 Inhabited Continents</div>
         <h1 class="brand">THE WORLD IN ONE DAY</h1>
-        <div class="side-stamp right">Illustrated Front Page</div>
+        <div class="side-stamp right">22 Verified Global Dispatches</div>
       </div>
       <div class="date-ribbon">
         <span class="diamond">◆</span>
@@ -854,15 +875,71 @@ function buildHtml() {
         <span class="diamond">◆</span>
       </div>
       <div class="region-deck">
-        Middle East · North America · Europe · East Asia · Africa · Oceania · South Asia · Latin America · Earth &amp; UN
+        War &amp; Diplomacy · Justice · Disasters · Elections · Economy &amp; Central Banks · Tech &amp; AI · Climate &amp; UN · World Sport
       </div>
     </header>
-    <section class="grid">
-      ${cardsHtml}
+
+    <section class="hero-band">
+      <article class="hero-main">
+        <div class="hero-art">${HERO_SVG.trim()}</div>
+        <div class="kicker">
+          <span class="dot" style="background:#DC2626"></span>
+          <span>MIDDLE EAST · PERSIAN GULF, ISRAEL &amp; GAZA</span>
+        </div>
+        <h2 class="hero-headline">U.S. F-16 Down Near Strait of Hormuz; Pilot Rescued by Drone Boat</h2>
+        <p class="hero-deck">
+          A U.S. Air Force F-16 crashes near Hormuz as the Pentagon probes whether hostile fire or malfunction downed it; the pilot ejects safely and is picked up by an unmanned drone boat. In Israel, Gadi Eisenkot races a Dec 6 coalition deadline while storms flood Gaza camps and commanders warn a 500-troop stabilization force carries high risk.
+        </p>
+      </article>
+
+      <div class="co-leads">
+        <article class="co-lead top">
+          <div class="co-art">${COLEAD_US_SVG.trim()}</div>
+          <div>
+            <div class="kicker">
+              <span class="dot" style="background:#1D4ED8"></span>
+              <span>NORTH AMERICA · JUSTICE &amp; G20</span>
+            </div>
+            <h2 class="co-headline">Fort Hood Firing Squad<br/>Cleared for Today, Dec 5</h2>
+            <p class="co-summary">
+              After the U.S. Supreme Court rejects an ACLU stay, former Maj. Nidal Hasan is set for execution by firing squad at Fort Hood—the first U.S. military execution since 1961. Separately, President Trump says Russia’s Putin is not expected at Florida’s G20 summit.
+            </p>
+          </div>
+        </article>
+
+        <article class="co-lead">
+          <div class="co-art">${COLEAD_EU_SVG.trim()}</div>
+          <div>
+            <div class="kicker">
+              <span class="dot" style="background:#C2410C"></span>
+              <span>EUROPE · WAR &amp; DIPLOMACY</span>
+            </div>
+            <h2 class="co-headline">Kyiv Struck Overnight;<br/>Allies Press Peace Talks</h2>
+            <p class="co-summary">
+              Overnight Russian ballistic strikes hit Kyiv’s Dniprovskyi district, killing at least 2 and wounding 12. E5, EU, NATO and U.S. envoys urge Moscow to name a talks date as allies weigh Polish proposals to intercept Russian drones near NATO airspace.
+            </p>
+          </div>
+        </article>
+      </div>
     </section>
+
+    <section class="continents-band">
+      ${continentsHtml}
+    </section>
+
+    <section class="briefings-section">
+      <div class="section-bar">
+        <span class="section-title">Global Briefings · Economy, Tech, Security, Science &amp; Sport</span>
+        <span class="section-sub">Six Global Beats · Verified Wire Reports</span>
+      </div>
+      <div class="briefings-grid">
+        ${briefingsHtml}
+      </div>
+    </section>
+
     <footer class="footer">
-      <span>Saturday, 5 December 2026 · All 6 Continents · Verified World Dispatch</span>
-      <span>Sources: Reuters · AP · AFP · BBC · UN/FAO · SCOTUS · KVERT · DGCA</span>
+      <span>Saturday, 5 December 2026 · All 6 Continents · 22 Verified Dispatches Across 8 Beats</span>
+      <span>Sources: Reuters · AP · AFP · BBC · UN/FAO · BLS · SCOTUS · KVERT · DGCA</span>
     </footer>
   </main>
 </body>
